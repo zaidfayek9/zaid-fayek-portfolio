@@ -1370,10 +1370,13 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 
 @media (max-width: 1179px) {
     .zaid-hang {
-        right: 0;
+        /* centred on the page: the web is centred on the card, so nothing of
+           it runs off the screen edge on a phone */
+        left: 50%;
+        right: auto;
         top: calc(var(--band-h) - 52px);
         width: var(--card-w);
-        margin: 0;
+        margin: 0 0 0 calc(var(--card-w) / -2);
         --web-w: calc(var(--card-w) * 1.743);
         --web-h: calc(var(--card-w) * 2.027);
         --spider: 48px;
