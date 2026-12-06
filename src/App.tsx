@@ -54,9 +54,9 @@ const PROJECTS: Project[] = [
     },
     {
         id: 'ruwaid',
-        kind: 'E-commerce demo',
+        kind: 'Concept site',
         name: 'Rowaid',
-        line: 'Arabic winter-clothing store: a colour-picking hero, a product grid with prices and offers, and add-to-cart.',
+        line: 'Arabic winter-clothes concept: a rack of three hangers, a design flow that picks the piece and its colour, and a photo-to-embroidery preview.',
         href: 'https://zaidfayek9.github.io/ruwaid-v6-site/',
         img: shotRuwaid,
         page: pageRuwaid,
@@ -64,7 +64,7 @@ const PROJECTS: Project[] = [
         role:
             'Product. The idea and the problem definition, the user experience and its flows, choosing the solutions and the technical decisions, reviewing the code and testing the build, and analysing problems and improving performance.',
         solution:
-            'An Arabic winter-clothing store: a hero where you pick the colour, a product grid with prices and offers, and add-to-cart.',
+            'A concept site for a small Arabic winter-clothes house. It opens on an intro, then a home with a rack of three wooden hangers on an iron stand. The design flow asks which piece you want, sweater, bag or trousers, then its colour; مساحتك takes a photo for an embroidered-portrait preview that runs in the browser and is never uploaded. There is no product grid, no prices and no cart: the site presents the idea, not a shop.',
     },
     {
         id: 'atrak',
