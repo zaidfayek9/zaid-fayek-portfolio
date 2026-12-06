@@ -160,6 +160,7 @@ function Projects() {
 
     const back = () => {
         const id = openId;
+        document.documentElement.classList.remove('zaid-frame-lock');
         setOpenId(null);
         requestAnimationFrame(() => {
             const card = id ? cards.current[id] : null;
@@ -287,6 +288,8 @@ function Projects() {
                         src={rootHref(project.href)}
                         title={`${project.name}: the live project, running inside this page`}
                         loading="lazy"
+                        onMouseEnter={() => document.documentElement.classList.add('zaid-frame-lock')}
+                        onMouseLeave={() => document.documentElement.classList.remove('zaid-frame-lock')}
                     />
                 )}
             </div>
