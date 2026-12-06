@@ -1185,6 +1185,56 @@ html, body { overflow-x: clip; }
 
 .zaid-fcols a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* footer: one centred column, a row at a time */
+.zaid-fstack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.zaid-fname {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+.zaid-fdash {
+    display: block;
+    width: 28px;
+    height: 3px;
+    margin: 18px 0 14px;
+    background: var(--red);
+}
+.zaid-frow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 28px;
+    margin: 0;
+}
+.zaid-frow a,
+.zaid-frow .zaid-replay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 2px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 15px;
+}
+.zaid-frow a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.zaid-frow .zaid-replay { cursor: pointer; }
+.zaid-ficons { column-gap: 22px; }
+.zaid-ficons a { min-width: 44px; }
+.zaid-ficons svg { display: block; width: 24px; height: 24px; }
+.zaid-ficons a:hover { text-decoration: none; opacity: 0.75; }
+.zaid-ficons .zaid-fmark svg { width: 62px; height: 18px; }
+.zaid-ficons a:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.zaid-flast { min-height: 24px; }
+
 /* the one email on the page, on its own in the footer */
 .zaid-muted { margin: 6px 0 0; color: #444; }
 
