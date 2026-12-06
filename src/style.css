@@ -1165,7 +1165,7 @@ html, body { overflow-x: clip; }
 
 .zaid-footer {
     border-top: 1px solid rgba(11, 11, 11, 0.14);
-    padding: 56px 0 32px;
+    padding: 56px 0 0;
 }
 
 .zaid-fcols {
@@ -1238,7 +1238,21 @@ html, body { overflow-x: clip; }
 .zaid-fp-icon a:hover { text-decoration: none; opacity: 0.75; }
 .zaid-fp-icon svg { display: block; width: 24px; height: 24px; }
 .zaid-fp-icon .zaid-fmark svg { width: 62px; height: 18px; }
-.zaid-flast { text-align: center; margin: 32px 0 0; padding-top: 20px; border-top: 1px solid rgba(11, 11, 11, 0.14); font-size: 13px; line-height: 1.4; color: #444; }
+/* the credit band: a rule, then real height, with the line centred in it both ways */
+.zaid-flast {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 128px;
+    margin: 40px 0 0;
+    padding: 0;
+    border-top: 1px solid rgba(11, 11, 11, 0.14);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #444;
+}
+@media (max-width: 899px) { .zaid-flast { min-height: 96px; margin-top: 32px; } }
 @media (min-width: 900px) {
     /* wide screens: identity on the left, four equal columns on the right, each
        a label with its icon under it, same left edge, same width, same gap */
