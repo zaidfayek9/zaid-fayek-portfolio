@@ -1028,6 +1028,10 @@ html, body { overflow-x: clip; }
     text-align: center;
 }
 
+/* the cup and the words: stacked on a wide screen, one line on a phone so the
+   cup sits beside the heading and never leaves an empty block above it */
+.zaid-cta-row { display: block; }
+
 .zaid-cup {
     width: 112px;
     height: 112px;
@@ -1212,6 +1216,9 @@ html.zaid-motion [data-reveal].is-in {
     .zaid-sec { padding: 56px 0; }
     .zaid-cta { padding: 64px 0; }
     .zaid-form-wrap { gap: 32px; }
+    .zaid-cta-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .zaid-cta-row .zaid-cup { width: 76px; height: 76px; margin: 0; flex: 0 0 auto; }
+    .zaid-cta-row h2 { margin-top: 0; }
 }
 
 @media (max-width: 520px) {

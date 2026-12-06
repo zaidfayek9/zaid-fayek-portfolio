@@ -897,6 +897,24 @@ export function App() {
     }, []);
 
     const [cupOn, setCupOn] = useState(false);
+    const ctaRef = useRef<HTMLElement>(null);
+    // the cup belongs to the contact block: it shows when the block comes into
+    // view, so the space it takes is never an empty hole above the words
+    useEffect(() => {
+        const el = ctaRef.current;
+        if (!el) return;
+        const io = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) { setCupOn(true); io.disconnect(); }
+        }, { threshold: 0.25 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    // Send has nothing to send: it takes the person to the contact block and
+    // shows the cup, and it never claims a message went anywhere
+    const goToCta = () => {
+        setCupOn(true);
+        ctaRef.current?.scrollIntoView({ block: 'center' });
+    };
     const [introOn, setIntroOn] = useState(true);
     const [introKey, setIntroKey] = useState(0);
     const [ptype, setPtype] = useState(PROJECT_TYPES[0]);
@@ -1075,18 +1093,20 @@ export function App() {
                             )}
                             <div className="zaid-field"><label htmlFor="zaid-budget">Expected budget</label><input id="zaid-budget" className="zaid-input" disabled placeholder="Optional, your words" /></div>
                             <div className="zaid-field"><label htmlFor="zaid-brief">Project brief</label><textarea id="zaid-brief" className="zaid-input zaid-ta" disabled placeholder="The idea, or the requirements you already have" /></div>
-                            <button type="button" className="zaid-btn" disabled>Send</button>
-                            <p className="zaid-note">Nothing is sent from this preview. The form goes live when a provider is chosen; picking Other already shows the extra field.</p>
+                            <button type="button" className="zaid-btn" onClick={goToCta} aria-describedby="zaid-send-note">Send</button>
+                            <p className="zaid-note" id="zaid-send-note">Nothing is sent from this preview. Send takes you to the email below. The form goes live when a provider is chosen; picking Other already shows the extra field.</p>
                         </div>
                         <div className="zaid-form-note" data-reveal style={{ '--d': '230ms' } as React.CSSProperties}>
-                            <p>The direct email is the working route: <b><a href="mailto:zaidfayek9@gmail.com">zaidfayek9@gmail.com</a></b>. When the form is live it will sit here, and a failed send will keep what you typed.</p>
+                            <p>The email below is the working route. When the form is live it will sit here, and a failed send will keep what you typed.</p>
                         </div>
                     </div>
                 </section>
 
-                <section className={cupOn ? 'zaid-cta is-revealed' : 'zaid-cta'} data-reveal>
-                    <Cup />
-                    <h2>Let&rsquo;s Start Working</h2>
+                <section ref={ctaRef} className={cupOn ? 'zaid-cta is-revealed' : 'zaid-cta'} data-reveal>
+                    <div className="zaid-cta-row">
+                        <Cup />
+                        <h2>Let&rsquo;s Start Working</h2>
+                    </div>
                     <a
                         className="zaid-mail"
                         href="mailto:zaidfayek9@gmail.com"
