@@ -32,6 +32,10 @@
 
 /* Zaid portfolio preview — page-level rules only. All classes are prefixed zaid-. */
 
+/* a dragged or thrown card must never make the page scroll sideways: it can
+   reach the window edge and is clipped there, nothing more */
+html, body { overflow-x: clip; }
+
 .zaid-page {
     --ink: #0B0B0B;
     --paper: #F5F5F5;
