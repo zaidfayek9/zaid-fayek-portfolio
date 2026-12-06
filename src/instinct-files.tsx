@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
    Same markup, so the page renders identically without the host package. */
 export function FileCard({ children }: { children: ReactNode }) {
     return (
-        <main dir="auto" className="file-card" data-width="fluid">
+        <div dir="auto" className="file-card" data-width="fluid">
             {children}
-        </main>
+        </div>
     );
 }
 
 export function Closing({ children }: { children: ReactNode }) {
-    return <footer className="file-closing">{children}</footer>;
+    return <p className="file-closing">{children}</p>;
 }

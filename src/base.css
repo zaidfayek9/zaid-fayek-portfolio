@@ -12,7 +12,7 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
-main.file-card {
+.file-card {
     display: flex;
     flex-direction: column;
     gap: 48px;
@@ -22,8 +22,8 @@ main.file-card {
     padding: 24px;
     background: #FDFCFB;
 }
-@media (min-width: 768px) { main.file-card { padding: 36px; } }
-main.file-card > * { min-width: 0; }
+@media (min-width: 768px) { .file-card { padding: 36px; } }
+.file-card > * { min-width: 0; }
 .file-closing {
     max-width: 72ch;
     margin: 0;

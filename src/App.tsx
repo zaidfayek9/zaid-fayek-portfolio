@@ -198,7 +198,10 @@ function Projects() {
     useLayoutEffect(() => {
         const p = pending.current;
         pending.current = null;
-        if (!openId || !p) return;
+        if (!openId) return;
+        const title = document.querySelector<HTMLElement>('.zaid-cs-title');
+        if (title) title.focus({ preventScroll: true });
+        if (!p) return;
         const stageEl = stage.current;
         if (!stageEl) return;
         const el = frame.current;
@@ -851,15 +854,22 @@ export function App() {
             }
             raf = requestAnimationFrame(tick);
         };
-        raf = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(raf);
+        // measure every frame only while the hero is on screen
+        const hero = document.querySelector('.zaid-hero');
+        const io = new IntersectionObserver((entries) => {
+            const on = entries.some((en) => en.isIntersecting);
+            cancelAnimationFrame(raf);
+            if (on) raf = requestAnimationFrame(tick);
+        });
+        if (hero) io.observe(hero); else raf = requestAnimationFrame(tick);
+        return () => { io.disconnect(); cancelAnimationFrame(raf); };
     }, []);
-    const [launchHover, setLaunchHover] = useState(false);
-    // the band runs to the edges of the host page card: measure the page inset
-    useEffect(() => {
+    // the band runs to the edges of the host page card: measure the page inset.
+    // useLayoutEffect, so the zoom and the bleed are set before the first paint
+    useLayoutEffect(() => {
         const page = document.querySelector<HTMLElement>('.zaid-page');
         if (!page) return;
-        const host = page.closest('main.file-card') as HTMLElement | null;
+        const host = page.closest('.file-card') as HTMLElement | null;
         const set = () => {
             // very wide windows: scale the whole design with the window, so a 2830px
             // viewport reads like the approved 1440 layout instead of a small column
@@ -949,7 +959,7 @@ export function App() {
                 {introOn && <Intro key={introKey} onFinish={() => setIntroOn(false)} />}
                 
                 <main>
-                <section className="zaid-hero" id="top">
+                <section className="zaid-hero">
                     <div className="zaid-band">
                         <div className="zaid-band-field" aria-hidden="true">
                             <svg className="zaid-wave" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
@@ -978,12 +988,6 @@ export function App() {
                         </div>
                         <h1>I build custom websites,<br />from the first idea to <em
                             className="zaid-launch"
-                            tabIndex={0}
-                            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLaunchHover(true); }}
-                            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setLaunchHover(false); }}
-                            onFocus={() => setLaunchHover(true)}
-                            onBlur={() => setLaunchHover(false)}
-                            onPointerDown={(e) => { if (e.pointerType !== 'mouse') setLaunchHover((v) => !v); }}
                         >launch.</em></h1>
                         <div className="zaid-acts">
                             <a className="zaid-btn" href="#contact">Start a project</a>

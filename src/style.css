@@ -1241,7 +1241,7 @@ html.zaid-force-still [data-reveal] {
 @media (min-width: 1180px) {
     /* the host page card sets the content column; widen it to the mockup's 1280 column
        (1352 = 1280 + the card's 2 x 36 padding), so the page inset is 80 at 1440 */
-    main.file-card:has(.zaid-page) { max-width: 1352px; }
+    .file-card:has(.zaid-page) { max-width: 1352px; }
     .zaid-hero { --band-h: 400px; }
     /* the nav stops where the card column starts (card 260 + 24 gap), so the
        lanyard strap never crosses a nav item at any width from 1200 up */
@@ -1266,7 +1266,7 @@ html.zaid-force-still [data-reveal] {
 /* the design is measured at 1440; above that the whole card scales with the
    window so the page column, the band, the web and the card keep their
    proportions instead of shrinking into the middle of a white field */
-main.file-card:has(.zaid-page) { --z: 1; }
+.file-card:has(.zaid-page) { --z: 1; }
 
 /* while the pointer is over a live frame the page behind it does not scroll,
    so a scroll gesture inside the frame never escapes to the portfolio. the
@@ -1275,7 +1275,7 @@ html { scrollbar-gutter: stable; }
 html.zaid-frame-lock { overflow: hidden; }
 
 @media (min-width: 1500px) {
-    main.file-card:has(.zaid-page) {
+    .file-card:has(.zaid-page) {
         zoom: var(--z);
         width: 1352px;
         max-width: 1352px;
@@ -1697,7 +1697,7 @@ button.zaid-pcard {
     font-size: 13px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.55;
+    opacity: 0.7;
 }
 
 /* the small cards: the same four, held beside the stage while one is open */
