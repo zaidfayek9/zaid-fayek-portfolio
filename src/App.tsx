@@ -210,8 +210,6 @@ function Projects() {
                     key={p.id}
                     type="button"
                     className="zaid-pcard"
-                    data-reveal
-                    style={{ '--d': `${idx * 140}ms` } as React.CSSProperties}
                     ref={(el) => { cards.current[p.id] = el; }}
                     onClick={() => open(p.id)}
                 >
