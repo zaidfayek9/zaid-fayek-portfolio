@@ -49,7 +49,6 @@ const PACKAGES = [
 const CORE = ['HTML', 'CSS', 'JavaScript', 'Front-end development'];
 const EVIDENCED = ['React 19', 'TypeScript', 'Vite', 'React Router 7'];
 
-const AMP_CLICK = 20;
 const PROJECT_TYPES = ['Business Website', 'E-commerce', 'Portfolio', 'Restaurant Website', 'Landing Page', 'Blog / Content Website', 'Other'];
 
 function Strap() {
@@ -78,8 +77,6 @@ function CardC() {
     const cardRef = useRef<HTMLDivElement>(null);
     const spiderRef = useRef<HTMLSpanElement>(null);
     const webRef = useRef<HTMLDivElement>(null);
-    const swingRaf = useRef(0);
-    const swingFn = useRef<(amp: number, seconds: number) => void>(() => {});
 
     useEffect(() => {
         const card = cardRef.current;
@@ -160,27 +157,109 @@ function CardC() {
 
         let raf = 0;
         let start = 0;
-        // the card reacts like a hanging object: a click or tap sets it swinging
-        // again with the same measured damping (20deg first swing, x0.6 per half
-        // cycle, 1.1s per oscillation); a mouse passing over gives a small nudge
-        const swing = (amp: number, seconds: number) => {
-            cancelAnimationFrame(raf);
-            cancelAnimationFrame(swingRaf.current);
-            const t0 = performance.now();
-            const step = (now: number) => {
-                const s = (now - t0) / 1000;
-                if (s >= seconds) {
-                    card.style.transform = 'rotate(0deg)';
-                    return;
-                }
-                const deg = amp * Math.exp(-0.928 * s) * Math.cos((2 * Math.PI * s) / 1.1);
-                card.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
-                swingRaf.current = requestAnimationFrame(step);
-            };
-            swingRaf.current = requestAnimationFrame(step);
+        const hang = card.parentElement as HTMLElement | null;
+
+        // ---- drag and throw: the card is a real pendulum on its strap -----
+        // theta is the angle from the vertical, omega its rate. The arm and
+        // gravity give the measured 1.1s oscillation, the damping term gives
+        // the x0.6 per half cycle decay.
+        const ARM = 183;                       // pivot to the card's centre, px
+        const OMEGA0 = (2 * Math.PI) / 1.1;    // measured period
+        const G = OMEGA0 * OMEGA0 * ARM;
+        const LAMBDA = 0.928;
+        let theta = 0;
+        let omega = 0;
+        let mode: 'idle' | 'drag' | 'fly' = 'idle';
+        let phys = 0;
+        let last = 0;
+
+        const paint = () => {
+            card.style.transform = 'rotate(' + ((theta * 180) / Math.PI).toFixed(2) + 'deg)';
+            if (hang) hang.classList.toggle('is-live', mode !== 'idle');
         };
-        swingFn.current = swing;
-        (window as any).__swingC = swing;
+
+        const pivot = () => {
+            const box = (hang || card).getBoundingClientRect();
+            const o = getComputedStyle(card).transformOrigin.split(' ');
+            return { x: box.left + (parseFloat(o[0]) || 0), y: box.top + (parseFloat(o[1]) || 0) };
+        };
+
+        const physics = (now: number) => {
+            const dt = Math.min(0.032, (now - last) / 1000) || 0.016;
+            last = now;
+            const n = 4;                        // substeps: a long frame cannot blow up
+            const h = dt / n;
+            for (let i = 0; i < n; i++) {
+                const acc = -G * Math.sin(theta) - 2 * LAMBDA * omega;
+                omega += acc * h;
+                theta += omega * h;
+            }
+            if (Math.abs(theta) < 0.004 && Math.abs(omega) < 0.05) {
+                theta = 0;
+                omega = 0;
+                mode = 'idle';
+                paint();
+                return;
+            }
+            paint();
+            phys = requestAnimationFrame(physics);
+        };
+
+        const throwIt = (v: number) => {
+            mode = 'fly';
+            omega = Math.max(-9, Math.min(9, v));
+            cancelAnimationFrame(phys);
+            last = performance.now();
+            phys = requestAnimationFrame(physics);
+        };
+
+        let dragging = false;
+        let dragPrev = 0;
+        let dragT = 0;
+
+        const onDown = (e: PointerEvent) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            cancelAnimationFrame(raf);
+            cancelAnimationFrame(phys);
+            const p = pivot();
+            const a = Math.max(-1.35, Math.min(1.35, Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
+            theta = a;
+            omega = 0;
+            mode = 'drag';
+            dragging = true;
+            dragPrev = a;
+            dragT = performance.now();
+            try { card.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+            paint();
+            e.preventDefault();
+        };
+
+        const onMove = (e: PointerEvent) => {
+            if (!dragging) return;
+            const p = pivot();
+            const a = Math.max(-1.35, Math.min(1.35, Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
+            const now = performance.now();
+            const dt = Math.max(0.008, (now - dragT) / 1000);
+            omega = (a - dragPrev) / dt;        // the throw keeps this on release
+            dragPrev = a;
+            dragT = now;
+            theta = a;
+            paint();
+            e.preventDefault();
+        };
+
+        const onUp = (e: PointerEvent) => {
+            if (!dragging) return;
+            dragging = false;
+            try { card.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+            throwIt(omega);
+        };
+
+        card.addEventListener('pointerdown', onDown);
+        card.addEventListener('pointermove', onMove);
+        card.addEventListener('pointerup', onUp);
+        card.addEventListener('pointercancel', onUp);
+
         const loop = (now: number) => {
             if (!start) {
                 // the sequence must not play behind the opening overlay
@@ -193,23 +272,23 @@ function CardC() {
             const t = now - start;
             apply(t);
             if (t < END + 150) raf = requestAnimationFrame(loop);
+            else { theta = 0; omega = 0; mode = 'idle'; paint(); }
         };
         raf = requestAnimationFrame(loop);
         (window as any).__seekC = (ms: number) => { cancelAnimationFrame(raf); apply(ms); };
+        (window as any).__throwC = throwIt;
         return () => {
             cancelAnimationFrame(raf);
-            cancelAnimationFrame(swingRaf.current);
+            cancelAnimationFrame(phys);
+            card.removeEventListener('pointerdown', onDown);
+            card.removeEventListener('pointermove', onMove);
+            card.removeEventListener('pointerup', onUp);
+            card.removeEventListener('pointercancel', onUp);
         };
     }, []);
 
     return (
-        <div
-            className="zaid-hang"
-            onClick={() => swingFn.current(AMP_CLICK, 5.2)}
-            onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') swingFn.current(4, 1.1);
-            }}
-        >
+        <div className="zaid-hang">
             <span className="zaid-thread" aria-hidden="true" />
             <div className="zaid-webwrap" ref={webRef} aria-hidden="true">
                 {/* the web straddles the band edge: the same drawing twice, the
@@ -335,6 +414,30 @@ export function App() {
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     }
     useEffect(() => { window.scrollTo(0, 0); }, []);
+
+    // the word LAUNCH reacts to the card: while the card is behind it, the part
+    // of the word the card covers turns to paper, the rest stays red
+    useEffect(() => {
+        const launch = document.querySelector<HTMLElement>('.zaid-launch');
+        const card = document.querySelector<HTMLElement>('.zaid-hang .zaid-card');
+        if (!launch || !card) return;
+        let raf = 0;
+        const tick = () => {
+            const c = card.getBoundingClientRect();
+            const l = launch.getBoundingClientRect();
+            const hit = c.left < l.right && c.right > l.left && c.top < l.bottom && c.bottom > l.top;
+            if (hit) {
+                const cut = Math.max(0, Math.min(l.width, c.left - l.left));
+                launch.style.setProperty('--hit', cut.toFixed(1) + 'px');
+                if (!launch.classList.contains('is-hit')) launch.classList.add('is-hit');
+            } else if (launch.classList.contains('is-hit')) {
+                launch.classList.remove('is-hit');
+            }
+            raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, []);
     const [launchHover, setLaunchHover] = useState(false);
     // the band runs to the edges of the host page card: measure the page inset
     useEffect(() => {

@@ -60,6 +60,16 @@
     cursor: pointer;
 }
 
+/* the word reacts where the swinging card passes behind it: the covered part
+   turns to paper so the word stays readable over the photo, and goes back to
+   red as the card moves off it */
+.zaid-launch.is-hit {
+    color: transparent;
+    background-image: linear-gradient(90deg, var(--red) 0 var(--hit, 0px), var(--paper) var(--hit, 0px), var(--paper) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
 .zaid-launch:focus-visible {
     outline: 2px solid var(--red);
     outline-offset: 4px;
@@ -1399,6 +1409,11 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 
 .zaid-spider svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
+/* while it is grabbed or flying the card goes above everything, the headline
+   included; at rest it drops back behind the text */
+.zaid-hang.is-live { z-index: 6; }
+.zaid-hang.is-live .zaid-card { cursor: grabbing; }
+
 .zaid-hang .zaid-card {
     position: relative;
     width: 100%;
@@ -1406,6 +1421,11 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
     transform-origin: 50% -10px;
     will-change: transform, opacity;
     z-index: 2;
+    cursor: grab;
+    /* the card takes the pointer, so a drag on it does not scroll the page */
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 @media (max-width: 1179px) {
