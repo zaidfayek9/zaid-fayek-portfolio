@@ -57,7 +57,7 @@ const PROJECTS: Project[] = [
         kind: 'E-commerce demo',
         name: 'Rowaid',
         line: 'Arabic winter-clothing store: a colour-picking hero, a product grid with prices and offers, and add-to-cart.',
-        href: 'https://zaidfayek9.github.io/ruwaid-store-demo/',
+        href: 'https://zaidfayek9.github.io/ruwaid-v6-site/',
         img: shotRuwaid,
         page: pageRuwaid,
         problem: null,
