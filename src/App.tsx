@@ -81,6 +81,9 @@ const PROJECTS: Project[] = [
     },
 ];
 
+// a frame only ever gets the site's own home: no hash, no query, no inner route
+const rootHref = (href: string) => href.split('#')[0].split('?')[0];
+
 const AXES = [
     { key: 'problem', label: 'Problem / Idea' },
     { key: 'role', label: 'My Role' },
@@ -123,6 +126,12 @@ function Projects() {
     // it, and picking one opens it to fill the stage with the project's own
     // live site, framed at full size. Nothing is drawn over the frame.
     const [openId, setOpenId] = useState<string | null>(null);
+    // a phone cannot hold a usable live site inside a 342px frame, so there the
+    // stage shows the project's own screenshot, labelled, with a way out
+    const [narrow, setNarrow] = useState(false);
+    // every open remounts the frame, so a visitor who wandered into a cart or a
+    // deep route and came back always lands on the site's home page again
+    const [opened, setOpened] = useState(0);
     const stage = useRef<HTMLDivElement | null>(null);
     const frame = useRef<HTMLIFrameElement | null>(null);
     const cards = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -132,12 +141,21 @@ function Projects() {
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    useEffect(() => {
+        const mq = window.matchMedia('(max-width: 900px)');
+        const sync = () => setNarrow(mq.matches);
+        sync();
+        mq.addEventListener('change', sync);
+        return () => mq.removeEventListener('change', sync);
+    }, []);
+
     const open = (p: Project) => {
         const btn = cards.current[p.id];
         const shot = btn ? btn.querySelector<HTMLElement>('.zaid-shot') : null;
         const rect = shot ? shot.getBoundingClientRect() : null;
         pending.current = rect && rect.width > 0 ? { rect, img: p.img } : null;
         setOpenId(p.id);
+        setOpened((n) => n + 1);
     };
 
     const back = () => {
@@ -245,13 +263,32 @@ function Projects() {
             onKeyDown={(e) => { if (e.key === 'Escape') back(); }}
         >
             <div className="zaid-stage zaid-stage-open" ref={stage}>
-                <iframe
-                    ref={frame}
-                    className="zaid-frame"
-                    src={project.href}
-                    title={`${project.name}: the live project, running inside this page`}
-                    loading="lazy"
-                />
+                {narrow ? (
+                    <div className="zaid-stage-still">
+                        <img
+                            src={project.page}
+                            alt={`A screenshot of the ${project.name} site, not the live site`}
+                            width={800}
+                            height={500}
+                            loading="lazy"
+                        />
+                        <div className="zaid-still-bar">
+                            <span className="zaid-still-note">Screenshot, not the live site</span>
+                            <a className="zaid-btn zaid-ghost" href={rootHref(project.href)} target="_blank" rel="noopener">
+                                Open the site <span aria-hidden="true">&#8599;</span>
+                            </a>
+                        </div>
+                    </div>
+                ) : (
+                    <iframe
+                        key={`${project.id}-${opened}`}
+                        ref={frame}
+                        className="zaid-frame"
+                        src={rootHref(project.href)}
+                        title={`${project.name}: the live project, running inside this page`}
+                        loading="lazy"
+                    />
+                )}
             </div>
 
             <div className="zaid-deck">
@@ -267,7 +304,7 @@ function Projects() {
                     <p className="zaid-cs-line">{project.line}</p>
                     <a
                         className="zaid-deck-tab"
-                        href={project.href}
+                        href={rootHref(project.href)}
                         target="_blank"
                         rel="noopener"
                     >

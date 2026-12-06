@@ -1755,6 +1755,26 @@ button.zaid-pcard {
     background: var(--red);
     transition: left 340ms cubic-bezier(0.23, 1, 0.32, 1);
 }
+/* the phone stage: the project's own screenshot, said to be a screenshot */
+.zaid-stage-still { display: flex; flex-direction: column; }
+.zaid-stage-still img { display: block; width: 100%; height: auto; }
+.zaid-still-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-top: 1px solid rgba(11, 11, 11, 0.14);
+    background: #fff;
+}
+.zaid-still-note {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+.zaid-still-bar .zaid-btn { font-size: 12px; padding: 9px 13px; }
+
 .zaid-ind-num {
     flex: 0 0 auto;
     font-size: 12px;
@@ -1771,7 +1791,7 @@ button.zaid-pcard {
         background: none;
     }
     .zaid-row-big { grid-template-columns: 1fr; gap: 32px; }
-    .zaid-stage-open { aspect-ratio: 4 / 5; }
+    .zaid-stage-open { aspect-ratio: auto; }
     .zaid-deck { flex-direction: column; gap: 24px; }
     .zaid-deck-main { max-width: none; }
     .zaid-deck-side { width: 100%; }
