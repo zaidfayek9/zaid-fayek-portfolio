@@ -49,6 +49,7 @@ const PACKAGES = [
 const CORE = ['HTML', 'CSS', 'JavaScript', 'Front-end development'];
 const EVIDENCED = ['React 19', 'TypeScript', 'Vite', 'React Router 7'];
 
+const AMP_CLICK = 20;
 const PROJECT_TYPES = ['Business Website', 'E-commerce', 'Portfolio', 'Restaurant Website', 'Landing Page', 'Blog / Content Website', 'Other'];
 
 function Strap() {
@@ -77,6 +78,8 @@ function CardC() {
     const cardRef = useRef<HTMLDivElement>(null);
     const spiderRef = useRef<HTMLSpanElement>(null);
     const webRef = useRef<HTMLDivElement>(null);
+    const swingRaf = useRef(0);
+    const swingFn = useRef<(amp: number, seconds: number) => void>(() => {});
 
     useEffect(() => {
         const card = cardRef.current;
@@ -89,6 +92,7 @@ function CardC() {
         const SPIRAL = 800;    // the spiral draws outward from the hub
         const CARD_IN = 900;   // beat 3: the card falls onto the web
         const SWING = 5200;    // beat 4: the measured pendulum
+        const AMP = 20;        // first swing, in degrees
         const T_CARD = DROP + RADII + SPIRAL;   // 2100
         const T_LAND = T_CARD + CARD_IN;        // 3000
         const END = T_LAND + SWING;             // 8200
@@ -137,7 +141,7 @@ function CardC() {
             } else {
                 const s = (t - T_LAND) / 1000;
                 const deg = t - T_LAND <= SWING
-                    ? 6 * Math.exp(-0.928 * s) * Math.cos((2 * Math.PI * s) / 1.1)
+                    ? AMP * Math.exp(-0.928 * s) * Math.cos((2 * Math.PI * s) / 1.1)
                     : 0;
                 card.style.opacity = '1';
                 card.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
@@ -156,6 +160,27 @@ function CardC() {
 
         let raf = 0;
         let start = 0;
+        // the card reacts like a hanging object: a click or tap sets it swinging
+        // again with the same measured damping (20deg first swing, x0.6 per half
+        // cycle, 1.1s per oscillation); a mouse passing over gives a small nudge
+        const swing = (amp: number, seconds: number) => {
+            cancelAnimationFrame(raf);
+            cancelAnimationFrame(swingRaf.current);
+            const t0 = performance.now();
+            const step = (now: number) => {
+                const s = (now - t0) / 1000;
+                if (s >= seconds) {
+                    card.style.transform = 'rotate(0deg)';
+                    return;
+                }
+                const deg = amp * Math.exp(-0.928 * s) * Math.cos((2 * Math.PI * s) / 1.1);
+                card.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
+                swingRaf.current = requestAnimationFrame(step);
+            };
+            swingRaf.current = requestAnimationFrame(step);
+        };
+        swingFn.current = swing;
+        (window as any).__swingC = swing;
         const loop = (now: number) => {
             if (!start) {
                 // the sequence must not play behind the opening overlay
@@ -171,11 +196,20 @@ function CardC() {
         };
         raf = requestAnimationFrame(loop);
         (window as any).__seekC = (ms: number) => { cancelAnimationFrame(raf); apply(ms); };
-        return () => cancelAnimationFrame(raf);
+        return () => {
+            cancelAnimationFrame(raf);
+            cancelAnimationFrame(swingRaf.current);
+        };
     }, []);
 
     return (
-        <div className="zaid-hang">
+        <div
+            className="zaid-hang"
+            onClick={() => swingFn.current(AMP_CLICK, 5.2)}
+            onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') swingFn.current(4, 1.1);
+            }}
+        >
             <span className="zaid-thread" aria-hidden="true" />
             <div className="zaid-webwrap" ref={webRef} aria-hidden="true">
                 {/* the web straddles the band edge: the same drawing twice, the
