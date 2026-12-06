@@ -137,7 +137,7 @@ function CardC() {
             } else {
                 const s = (t - T_LAND) / 1000;
                 const deg = t - T_LAND <= SWING
-                    ? 20 * Math.exp(-0.928 * s) * Math.cos((2 * Math.PI * s) / 1.1)
+                    ? 6 * Math.exp(-0.928 * s) * Math.cos((2 * Math.PI * s) / 1.1)
                     : 0;
                 card.style.opacity = '1';
                 card.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
@@ -178,8 +178,13 @@ function CardC() {
         <div className="zaid-hang">
             <span className="zaid-thread" aria-hidden="true" />
             <div className="zaid-webwrap" ref={webRef} aria-hidden="true">
-                <span className="zaid-web-slot m" dangerouslySetInnerHTML={{ __html: WEB_MOBILE }} />
-                <span className="zaid-web-slot d" dangerouslySetInnerHTML={{ __html: WEB_DESKTOP }} />
+                {/* the web straddles the band edge: the same drawing twice, the
+                    white copy clipped to the black band, the dark copy clipped
+                    to the light page below it */}
+                <span className="zaid-web-slot m w-dark" dangerouslySetInnerHTML={{ __html: WEB_MOBILE }} />
+                <span className="zaid-web-slot m w-light" dangerouslySetInnerHTML={{ __html: WEB_MOBILE }} />
+                <span className="zaid-web-slot d w-dark" dangerouslySetInnerHTML={{ __html: WEB_DESKTOP }} />
+                <span className="zaid-web-slot d w-light" dangerouslySetInnerHTML={{ __html: WEB_DESKTOP }} />
             </div>
             <span className="zaid-spider" ref={spiderRef} aria-hidden="true">
                 <svg viewBox="0 0 20 16" aria-hidden="true">
@@ -244,8 +249,10 @@ function Intro({ onFinish }: { onFinish: () => void }) {
 
     // the scene runs for about 3.4s, then the panel lifts away: 3.9s in total
     useEffect(() => {
-        if (still || out) return;
-        const t = window.setTimeout(() => setOut(true), 3400);
+        // it closes on its own whether or not the visitor asked for less motion;
+        // the calm version is the still panel, not a panel that waits for a click
+        if (out) return;
+        const t = window.setTimeout(() => setOut(true), still ? 2200 : 3400);
         return () => window.clearTimeout(t);
     }, [still, out]);
 
@@ -289,6 +296,11 @@ function Intro({ onFinish }: { onFinish: () => void }) {
 }
 
 export function App() {
+    // the hero must play from the top even when the browser restores a scroll
+    if (typeof window !== 'undefined') {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    }
+    useEffect(() => { window.scrollTo(0, 0); }, []);
     const [launchHover, setLaunchHover] = useState(false);
     // the band runs to the edges of the host page card: measure the page inset
     useEffect(() => {

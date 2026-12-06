@@ -1295,7 +1295,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 .zaid-hang {
     position: absolute;
     right: calc(80px - var(--bleed-r, 0px));
-    top: calc(var(--band-h) - 202px);
+    top: calc(var(--band-h) - 100px);
     width: 260px;
     z-index: 2;
     --web-w: 340px;
@@ -1318,8 +1318,12 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
        filaments show on both sides of the card */
 }
 
-.zaid-web-slot { display: block; width: 100%; height: 100%; }
+.zaid-web-slot { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .zaid-web-slot.m { display: none; }
+/* the band edge, as a share of the web box: above it the band, below it the page */
+.zaid-hang { --split: 77.5%; }
+.zaid-web-slot.w-dark { clip-path: inset(0 0 calc(100% - var(--split)) 0); }
+.zaid-web-slot.w-light { clip-path: inset(var(--split) 0 0 0); }
 
 .zaid-web-slot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
@@ -1342,6 +1346,17 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
     stroke-dashoffset: calc(1 - var(--spiral, 1));
 }
 .w-thread { stroke: #F5F5F5; stroke-width: 0.75; stroke-opacity: 0.66; }
+
+/* the same filaments on the light page, dark and just as thin */
+.w-light .w-frame,
+.w-light .w-radii,
+.w-light .w-hub,
+.w-light .w-spiral,
+.w-light .w-thread { stroke: #0B0B0B; }
+.w-light .w-frame,
+.w-light .w-radii { stroke-opacity: calc(0.34 * var(--radii, 1)); }
+.w-light .w-spiral { stroke-opacity: 0.42; }
+.w-light .w-thread { stroke-opacity: 0.5; }
 
 .zaid-spider {
     position: absolute;
@@ -1380,6 +1395,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
         --web-w: calc(var(--card-w) * 1.743);
         --web-h: calc(var(--card-w) * 2.027);
         --spider: 48px;
+        --split: 70.67%;
     }
     .zaid-web-slot.m { display: block; }
     .zaid-web-slot.d { display: none; }
