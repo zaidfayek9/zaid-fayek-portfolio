@@ -337,7 +337,16 @@
 .zaid-nav a:hover { opacity: 0.68; }
 .zaid-nav a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
-.zaid-hero-body { position: relative; padding-top: 44px; }
+.zaid-hero-body {
+    position: relative;
+    /* the text sits above the hanging card, so the card passes behind the
+       headline and the word LAUNCH is never covered */
+    z-index: 3;
+    pointer-events: none;
+    padding-top: 44px;
+}
+
+.zaid-hero-body > * { pointer-events: auto; }
 
 .zaid-meta {
     display: flex;
@@ -1310,9 +1319,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 
 .zaid-hang {
     position: absolute;
-    /* the card hangs at the band's right edge, which is how it clears the word
-       LAUNCH through the whole swing (see the swing amplitude below) */
-    right: calc(-1 * var(--bleed-r, 0px));
+    right: calc(80px - var(--bleed-r, 0px));
     top: calc(var(--band-h) - 100px);
     width: 260px;
     z-index: 2;

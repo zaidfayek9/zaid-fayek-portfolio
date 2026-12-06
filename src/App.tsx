@@ -49,7 +49,7 @@ const PACKAGES = [
 const CORE = ['HTML', 'CSS', 'JavaScript', 'Front-end development'];
 const EVIDENCED = ['React 19', 'TypeScript', 'Vite', 'React Router 7'];
 
-const AMP_CLICK = 8;
+const AMP_CLICK = 20;
 const PROJECT_TYPES = ['Business Website', 'E-commerce', 'Portfolio', 'Restaurant Website', 'Landing Page', 'Blog / Content Website', 'Other'];
 
 function Strap() {
@@ -92,7 +92,7 @@ function CardC() {
         const SPIRAL = 800;    // the spiral draws outward from the hub
         const CARD_IN = 900;   // beat 3: the card falls onto the web
         const SWING = 5200;    // beat 4: the measured pendulum
-        const AMP = 8;         // first swing, in degrees: the largest that keeps clear of LAUNCH at the band edge
+        const AMP = 20;        // first swing, in degrees
         const T_CARD = DROP + RADII + SPIRAL;   // 2100
         const T_LAND = T_CARD + CARD_IN;        // 3000
         const END = T_LAND + SWING;             // 8200
