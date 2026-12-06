@@ -222,7 +222,7 @@ function CardC() {
             cancelAnimationFrame(raf);
             cancelAnimationFrame(phys);
             const p = pivot();
-            const a = Math.max(-1.35, Math.min(1.35, Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
+            const a = Math.max(-1.35, Math.min(1.35, -Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
             theta = a;
             omega = 0;
             mode = 'drag';
@@ -237,7 +237,7 @@ function CardC() {
         const onMove = (e: PointerEvent) => {
             if (!dragging) return;
             const p = pivot();
-            const a = Math.max(-1.35, Math.min(1.35, Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
+            const a = Math.max(-1.35, Math.min(1.35, -Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
             const now = performance.now();
             const dt = Math.max(0.008, (now - dragT) / 1000);
             omega = (a - dragPrev) / dt;        // the throw keeps this on release
