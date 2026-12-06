@@ -152,7 +152,9 @@ const WEB_DESKTOP = `<svg viewBox="0 0 340 400" preserveAspectRatio="none" aria-
 function Projects() {
     // one stage for the whole section: the four covers sit side by side over
     // it, and picking one opens it to fill the stage with the project's own
-    // live site, framed at full size. Nothing is drawn over the frame.
+    // live site, framed at full size. Nothing is drawn over the frame. While a
+    // project is open the four small covers sit directly above the stage as its
+    // switcher, so a visitor changes project without scrolling past the frame.
     const [openId, setOpenId] = useState<string | null>(null);
     // a phone cannot hold a usable live site inside a 342px frame, so there the
     // stage shows the project's own screenshot, labelled, with a way out
@@ -294,6 +296,40 @@ function Projects() {
             className="zaid-stage-block"
             onKeyDown={(e) => { if (e.key === 'Escape') back(); }}
         >
+            <div className="zaid-deck">
+                <div className="zaid-deck-main">
+                    <button type="button" className="zaid-cs-back" onClick={back}>
+                        <span aria-hidden="true">&#8592;</span> Back to Selected Projects
+                    </button>
+                    <p className="zaid-deck-cat">
+                        <span>{project.kind}</span>
+                        <span className="zaid-deck-n">{num(idx)} / {num(PROJECTS.length)}</span>
+                    </p>
+                    <h3 className="zaid-cs-title" tabIndex={-1}>{project.name}</h3>
+                    <p className="zaid-cs-line">{project.line}</p>
+                    <a
+                        className="zaid-deck-tab"
+                        href={rootHref(project.href)}
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        Open it in its own tab <span aria-hidden="true">&#8599;</span>
+                    </a>
+                </div>
+                <div className="zaid-deck-side">
+                    {row(false)}
+                    <div className="zaid-ind" aria-hidden="true">
+                        <span className="zaid-ind-line">
+                            <span
+                                className="zaid-ind-dot"
+                                style={{ left: `${((idx - 1) / Math.max(PROJECTS.length - 1, 1)) * 100}%` }}
+                            />
+                        </span>
+                        <span className="zaid-ind-num">{num(idx)} / {num(PROJECTS.length)}</span>
+                    </div>
+                </div>
+            </div>
+
             <div className="zaid-stage zaid-stage-open" ref={stage}>
                 {narrow ? (
                     <div className="zaid-stage-still">
@@ -323,39 +359,6 @@ function Projects() {
                         onMouseLeave={() => document.documentElement.classList.remove('zaid-frame-lock')}
                     />
                 )}
-            </div>
-
-            <div className="zaid-deck">
-                <div className="zaid-deck-main">
-                    <button type="button" className="zaid-cs-back" onClick={back}>
-                        <span aria-hidden="true">&#8592;</span> Back to Selected Projects
-                    </button>
-                    <p className="zaid-deck-cat">
-                        <span>{project.kind}</span>
-                        <span className="zaid-deck-n">{num(idx)} / {num(PROJECTS.length)}</span>
-                    </p>
-                    <h3 className="zaid-cs-title" tabIndex={-1}>{project.name}</h3>
-                    <p className="zaid-cs-line">{project.line}</p>
-                    <a
-                        className="zaid-deck-tab"
-                        href={rootHref(project.href)}
-                        target="_blank"
-                        rel="noopener"
-                    >
-                        Open it in its own tab <span aria-hidden="true">&#8599;</span>
-                    </a>
-                </div>
-                <div className="zaid-deck-side">{row(false)}</div>
-            </div>
-
-            <div className="zaid-ind" aria-hidden="true">
-                <span className="zaid-ind-line">
-                    <span
-                        className="zaid-ind-dot"
-                        style={{ left: `${((idx - 1) / Math.max(PROJECTS.length - 1, 1)) * 100}%` }}
-                    />
-                </span>
-                <span className="zaid-ind-num">{num(idx)} / {num(PROJECTS.length)}</span>
             </div>
 
             <dl className="zaid-cs-axes">
@@ -821,7 +824,7 @@ function Intro({ onFinish }: { onFinish: () => void }) {
                     <rect x="24" y="42" width="5" height="5" fill="#DF2029" />
                 </g>
             </svg>
-            <p className="zaid-intro-word">Zaid</p>
+            <p className="zaid-intro-word">ZF</p>
             <span className="zaid-intro-tick" aria-hidden="true" />
             <p className="zaid-intro-role">Web Developer</p>
         </div>

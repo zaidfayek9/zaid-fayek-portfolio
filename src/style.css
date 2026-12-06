@@ -1835,13 +1835,13 @@ button.zaid-pcard {
 }
 .zaid-row:not(.zaid-row-big) .zaid-pcard[aria-current='true'] .zaid-pname { color: var(--red); }
 
-/* the deck under the stage: name and description left, cards right */
+/* the deck above the stage: name and description left, the switcher right */
 .zaid-deck {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 48px;
-    margin-top: 28px;
+    margin: 0 0 24px;
 }
 .zaid-deck-main { max-width: 640px; }
 .zaid-deck-main .zaid-cs-title {
@@ -1861,7 +1861,12 @@ button.zaid-pcard {
     color: var(--red);
 }
 .zaid-deck-n { color: rgba(11, 11, 11, 0.45); }
-.zaid-deck-side { flex: 0 0 auto; }
+.zaid-deck-side {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
 .zaid-deck-tab {
     display: inline-block;
     margin-top: 18px;
@@ -1880,12 +1885,14 @@ button.zaid-pcard {
     outline-offset: 4px;
 }
 
-/* the thin indicator: a line, a dot on the active index, the index number */
+/* the thin indicator: a line, a dot on the active index, the index number.
+   it sits under the switcher, inside the same column, so the two read as one
+   control for the thing on the stage */
 .zaid-ind {
     display: flex;
     align-items: center;
     gap: 24px;
-    margin-top: 40px;
+    margin-top: 0;
 }
 .zaid-ind-line {
     position: relative;
@@ -1941,18 +1948,19 @@ button.zaid-pcard {
     }
     .zaid-row-big { grid-template-columns: 1fr; gap: 32px; }
     .zaid-stage-open { aspect-ratio: auto; }
-    .zaid-deck { flex-direction: column; gap: 24px; }
+    .zaid-deck { flex-direction: column; gap: 24px; margin-bottom: 20px; }
     .zaid-deck-main { max-width: none; }
     .zaid-deck-side { width: 100%; }
+    .zaid-deck-side .zaid-ind { margin-top: 4px; }
     .zaid-row { flex-wrap: wrap; }
-    /* the four small cards read 2 x 2 on a phone, never 3 + 1 */
+    /* the four small cards read as one row of four on a phone: as the stage's
+       switcher they must stay short enough to leave the stage on the screen */
     .zaid-row:not(.zaid-row-big) {
         display: grid;
-        grid-template-columns: repeat(2, 96px);
-        gap: 20px 16px;
-        justify-content: start;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
     }
-    .zaid-ind { margin-top: 28px; }
+    .zaid-row:not(.zaid-row-big) .zaid-pcard { width: auto; }
 }
 
 /* the deck comes in with the frame, the way the reference fades its title */
