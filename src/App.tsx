@@ -875,11 +875,12 @@ export function App() {
             // viewport reads like the approved 1440 layout instead of a small column
             // floating in white. The zoom is applied on the host card in CSS.
             // never let the scaled stage grow taller than the window: the 16:10
-            // stage is 800 tall at z = 1, and ~340px below it is the deck, so cap
-            // the zoom by height as well as by width or the stage's bottom lands
-            // under the fold on a wide, short screen (his 4224 x 2022)
+            // stage is 800 tall at z = 1 and the deck under it is ~510 tall, so
+            // the reserve is 520: cap the zoom by height as well as by width or
+            // the stage's bottom, then the deck, land under the fold on a wide,
+            // short screen (his 4224 x 2022)
             const byWidth = document.documentElement.clientWidth / 1440;
-            const byHeight = (document.documentElement.clientHeight - 340) / 800;
+            const byHeight = (document.documentElement.clientHeight - 520) / 800;
             const z = Math.max(1, Math.min(byWidth, byHeight));
             if (host) host.style.setProperty('--z', String(z));
             const b = page.getBoundingClientRect();
