@@ -327,8 +327,8 @@ function CardC() {
 
             // the card's centre follows the hand; the strap then decides how far
             // it can actually be, and which way the card leans
-            const cx = (e.clientX - grabX - (restX + 0)) / k;
-            const cy = (e.clientY - grabY - (restY + ARM * k)) / k;
+            const cx = (e.clientX - grabX - restX) / k;
+            const cy = (e.clientY - grabY - restY) / k;
             let th = Math.atan2(px, ROPE + py);
             let nx = px;
             let ny = py;

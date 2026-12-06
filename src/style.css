@@ -1450,8 +1450,8 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 .zaid-rope path {
     fill: none;
     stroke: #F5F5F5;
-    stroke-opacity: 0.72;
-    stroke-width: 1;
+    stroke-opacity: 0.85;
+    stroke-width: 1.6;
 }
 .zaid-hang .zaid-card img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 
