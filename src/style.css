@@ -1196,25 +1196,32 @@ html, body { overflow-x: clip; }
 .zaid-fdash { display: block; width: 28px; height: 3px; margin: 0 0 14px; background: var(--red); }
 .zaid-fname { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; }
 .zaid-frole { margin: 6px 0 0; font-size: 15px; color: #444; }
-.zaid-fhead {
-    margin: 0 0 6px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #444;
+/* the four pairs: a label with its icon directly under it. On a phone the four
+   labels share one row and the four icons the row under it, in the same columns */
+.zaid-fpairs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+    column-gap: 24px;
+    row-gap: 8px;
 }
-.zaid-fcol ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
-.zaid-ficons { display: flex; align-items: center; flex-wrap: wrap; column-gap: 22px; }
-.zaid-ficons a { min-width: 44px; justify-content: flex-start; }
-.zaid-ficons svg { display: block; width: 24px; height: 24px; }
-.zaid-ficons a:hover { text-decoration: none; opacity: 0.75; }
-.zaid-ficons .zaid-fmark svg { width: 62px; height: 18px; }
-.zaid-fcol a,
-.zaid-fcol .zaid-replay {
+.zaid-fpairs li { display: contents; }
+.zaid-fp-label { grid-row: 1; }
+.zaid-fp-icon { grid-row: 2; }
+.zaid-fpairs li:nth-child(1) > span { grid-column: 1; }
+.zaid-fpairs li:nth-child(2) > span { grid-column: 2; }
+.zaid-fpairs li:nth-child(3) > span { grid-column: 3; }
+.zaid-fpairs li:nth-child(4) > span { grid-column: 4; }
+.zaid-fpairs a,
+.zaid-fpairs .zaid-replay {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     min-height: 44px;
+    min-width: 44px;
     padding: 0;
     color: inherit;
     font: inherit;
@@ -1224,19 +1231,23 @@ html, body { overflow-x: clip; }
     border: 0;
     cursor: pointer;
 }
-.zaid-fcol li a { min-width: 44px; }
-.zaid-fcol a:hover,
-.zaid-fcol .zaid-replay:hover { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-.zaid-fcol a:focus-visible,
-.zaid-fcol .zaid-replay:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
-.zaid-flast { text-align: left; margin: 32px 0 0; padding-top: 20px; border-top: 1px solid rgba(11, 11, 11, 0.14); font-size: 13px; line-height: 1.4; color: #444; }
+.zaid-fpairs a:hover,
+.zaid-fpairs .zaid-replay:hover { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.zaid-fpairs a:focus-visible,
+.zaid-fpairs .zaid-replay:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.zaid-fp-icon a:hover { text-decoration: none; opacity: 0.75; }
+.zaid-fp-icon svg { display: block; width: 24px; height: 24px; }
+.zaid-fp-icon .zaid-fmark svg { width: 62px; height: 18px; }
+.zaid-flast { text-align: center; margin: 32px 0 0; padding-top: 20px; border-top: 1px solid rgba(11, 11, 11, 0.14); font-size: 13px; line-height: 1.4; color: #444; }
 @media (min-width: 900px) {
-    /* wide screens: identity on the left, the two link lists as two aligned rows on the right */
+    /* wide screens: identity on the left, four equal columns on the right, each
+       a label with its icon under it, same left edge, same width, same gap */
     .zaid-fgrid { grid-template-columns: 1fr auto; column-gap: 64px; row-gap: 0; align-items: center; }
-    .zaid-fid { grid-column: 1; grid-row: 1 / span 2; }
-    .zaid-fcol { grid-column: 2; display: flex; align-items: center; gap: 24px; }
-    .zaid-fhead { margin: 0; min-width: 88px; }
-    .zaid-fcol ul { column-gap: 28px; }
+    .zaid-fid { grid-column: 1; }
+    .zaid-fcols4 { grid-column: 2; }
+    .zaid-fpairs { grid-template-columns: repeat(4, 120px); column-gap: 28px; row-gap: 0; }
+    .zaid-fpairs li { display: flex; flex-direction: column; align-items: flex-start; row-gap: 8px; }
+    .zaid-fpairs li > span { grid-column: auto !important; grid-row: auto; }
     .zaid-fname { font-size: 40px; }
     .zaid-frole { font-size: 17px; }
 }
