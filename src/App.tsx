@@ -1174,7 +1174,7 @@ export function App() {
                             </a>
                         </div>
                     </div>
-                    <div className="zaid-flast" aria-hidden="true" />
+                    <p className="zaid-flast">&copy; 2026 Zaid F</p>
                 </footer>
             </div>
         </FileCard>

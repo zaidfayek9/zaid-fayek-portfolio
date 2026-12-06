@@ -1194,16 +1194,16 @@ html, body { overflow-x: clip; }
 }
 .zaid-fname {
     margin: 0;
-    font-size: clamp(28px, 3vw, 44px);
+    font-size: 20px;
     font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
 }
 .zaid-fdash {
     display: block;
     width: 28px;
     height: 3px;
-    margin: 18px 0 14px;
+    margin: 12px 0 10px;
     background: var(--red);
 }
 .zaid-frow {
@@ -1233,7 +1233,13 @@ html, body { overflow-x: clip; }
 .zaid-ficons a:hover { text-decoration: none; opacity: 0.75; }
 .zaid-ficons .zaid-fmark svg { width: 62px; height: 18px; }
 .zaid-ficons a:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
-.zaid-flast { min-height: 24px; }
+.zaid-flast {
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #444;
+}
 
 /* the one email on the page, on its own in the footer */
 .zaid-muted { margin: 6px 0 0; color: #444; }
