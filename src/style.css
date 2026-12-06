@@ -1796,6 +1796,13 @@ button.zaid-pcard {
     .zaid-deck-main { max-width: none; }
     .zaid-deck-side { width: 100%; }
     .zaid-row { flex-wrap: wrap; }
+    /* the four small cards read 2 x 2 on a phone, never 3 + 1 */
+    .zaid-row:not(.zaid-row-big) {
+        display: grid;
+        grid-template-columns: repeat(2, 96px);
+        gap: 20px 16px;
+        justify-content: start;
+    }
     .zaid-ind { margin-top: 28px; }
 }
 
