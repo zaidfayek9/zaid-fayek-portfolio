@@ -305,7 +305,7 @@ function CardC() {
             const t = now - start;
             apply(t);
             if (t < END + 150) raf = requestAnimationFrame(loop);
-            else { theta = 0; omega = 0; mode = 'idle'; paint(); }
+            else { px = 0; py = 0; vx = 0; vy = 0; tilt = 0; tv = 0; mode = 'idle'; paint(); }
         };
         raf = requestAnimationFrame(loop);
         (window as any).__seekC = (ms: number) => { cancelAnimationFrame(raf); apply(ms); };
