@@ -159,44 +159,46 @@ function CardC() {
         let start = 0;
         const hang = card.parentElement as HTMLElement | null;
 
-        // ---- drag and throw: the card is a real pendulum on its strap -----
-        // theta is the angle from the vertical, omega its rate. The arm and
-        // gravity give the measured 1.1s oscillation, the damping term gives
-        // the x0.6 per half cycle decay.
-        const ARM = 183;                       // pivot to the card's centre, px
-        const OMEGA0 = (2 * Math.PI) / 1.1;    // measured period
-        const G = OMEGA0 * OMEGA0 * ARM;
-        const LAMBDA = 0.928;
-        let theta = 0;
-        let omega = 0;
+        // ---- drag and throw -------------------------------------------------
+        // the card is a mass on a strap: it can be pulled anywhere on the page,
+        // and on release the strap pulls it back and it swings. The offset from
+        // its hanging point also sets how far it is tilted, so it always reads
+        // as hanging from the anchor.
+        const OMEGA0 = (2 * Math.PI) / 1.1;    // the measured 1.1s swing
+        const K = OMEGA0 * OMEGA0;             // spring back to the anchor
+        const C = 2 * 0.928 * OMEGA0;          // x0.6 per half cycle decay
+        const ARM = 173;                       // anchor to the card's centre
+        let px = 0;                            // offset from the hanging point
+        let py = 0;
+        let vx = 0;
+        let vy = 0;
         let mode: 'idle' | 'drag' | 'fly' = 'idle';
         let phys = 0;
         let last = 0;
 
         const paint = () => {
-            card.style.transform = 'rotate(' + ((theta * 180) / Math.PI).toFixed(2) + 'deg)';
+            const th = (Math.atan2(px, ARM + py) * 180) / Math.PI;
+            card.style.transform =
+                'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + th.toFixed(2) + 'deg)';
             if (hang) hang.classList.toggle('is-live', mode !== 'idle');
-        };
-
-        const pivot = () => {
-            const box = (hang || card).getBoundingClientRect();
-            const o = getComputedStyle(card).transformOrigin.split(' ');
-            return { x: box.left + (parseFloat(o[0]) || 0), y: box.top + (parseFloat(o[1]) || 0) };
         };
 
         const physics = (now: number) => {
             const dt = Math.min(0.032, (now - last) / 1000) || 0.016;
             last = now;
-            const n = 4;                        // substeps: a long frame cannot blow up
+            const n = 4;
             const h = dt / n;
             for (let i = 0; i < n; i++) {
-                const acc = -G * Math.sin(theta) - 2 * LAMBDA * omega;
-                omega += acc * h;
-                theta += omega * h;
+                vx += (-K * px - C * vx) * h;
+                vy += (-K * py - C * vy) * h;
+                px += vx * h;
+                py += vy * h;
             }
-            if (Math.abs(theta) < 0.004 && Math.abs(omega) < 0.05) {
-                theta = 0;
-                omega = 0;
+            if (Math.abs(px) < 0.5 && Math.abs(py) < 0.5 && Math.abs(vx) < 8 && Math.abs(vy) < 8) {
+                px = 0;
+                py = 0;
+                vx = 0;
+                vy = 0;
                 mode = 'idle';
                 paint();
                 return;
@@ -205,30 +207,38 @@ function CardC() {
             phys = requestAnimationFrame(physics);
         };
 
-        const throwIt = (v: number) => {
+        const throwIt = (ax: number, ay: number) => {
             mode = 'fly';
-            omega = Math.max(-9, Math.min(9, v));
+            vx = Math.max(-6000, Math.min(6000, ax));
+            vy = Math.max(-6000, Math.min(6000, ay));
             cancelAnimationFrame(phys);
             last = performance.now();
             phys = requestAnimationFrame(physics);
         };
 
         let dragging = false;
-        let dragPrev = 0;
+        let grabX = 0;
+        let grabY = 0;
+        let dragPrevX = 0;
+        let dragPrevY = 0;
         let dragT = 0;
+        let velX = 0;
+        let velY = 0;
 
         const onDown = (e: PointerEvent) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             cancelAnimationFrame(raf);
             cancelAnimationFrame(phys);
-            const p = pivot();
-            const a = Math.max(-1.35, Math.min(1.35, -Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
-            theta = a;
-            omega = 0;
-            mode = 'drag';
-            dragging = true;
-            dragPrev = a;
+            const box = (hang || card).getBoundingClientRect();
+            grabX = e.clientX - (box.left + box.width / 2) - px;
+            grabY = e.clientY - (box.top + box.height / 2) - py;
+            dragPrevX = e.clientX;
+            dragPrevY = e.clientY;
             dragT = performance.now();
+            velX = 0;
+            velY = 0;
+            dragging = true;
+            mode = 'drag';
             try { card.setPointerCapture(e.pointerId); } catch { /* ignore */ }
             paint();
             e.preventDefault();
@@ -236,14 +246,21 @@ function CardC() {
 
         const onMove = (e: PointerEvent) => {
             if (!dragging) return;
-            const p = pivot();
-            const a = Math.max(-1.35, Math.min(1.35, -Math.atan2(e.clientX - p.x, Math.max(24, e.clientY - p.y))));
+            // the hang wrapper is never translated, so it is the fixed reference
+            const box = (hang || card).getBoundingClientRect();
+            const restX = box.left + box.width / 2;
+            const restY = box.top + box.height / 2;
+            const nx = e.clientX - grabX - restX;
+            const ny = e.clientY - grabY - restY;
             const now = performance.now();
             const dt = Math.max(0.008, (now - dragT) / 1000);
-            omega = (a - dragPrev) / dt;        // the throw keeps this on release
-            dragPrev = a;
+            velX = (e.clientX - dragPrevX) / dt;
+            velY = (e.clientY - dragPrevY) / dt;
+            dragPrevX = e.clientX;
+            dragPrevY = e.clientY;
             dragT = now;
-            theta = a;
+            px = nx;
+            py = ny;
             paint();
             e.preventDefault();
         };
@@ -252,7 +269,7 @@ function CardC() {
             if (!dragging) return;
             dragging = false;
             try { card.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
-            throwIt(omega);
+            throwIt(velX, velY);
         };
 
         card.addEventListener('pointerdown', onDown);

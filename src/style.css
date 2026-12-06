@@ -1425,6 +1425,10 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
    included; at rest it drops back behind the text */
 .zaid-hang.is-live { z-index: 6; }
 .zaid-hang.is-live .zaid-card { cursor: grabbing; }
+/* the strap belongs to the hanging point, so it steps aside while the card is
+   off it, instead of hanging in mid-air */
+.zaid-hang .zaid-thread { transition: opacity .12s ease; }
+.zaid-hang.is-live .zaid-thread { opacity: 0; }
 .zaid-hang .zaid-card img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 
 .zaid-hang .zaid-card {
