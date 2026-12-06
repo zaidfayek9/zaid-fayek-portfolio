@@ -734,7 +734,7 @@ function CardC() {
                             <b>ZF</b>
                             <i />
                         </span>
-                        <img src={portraitUrl} alt="Zaid Fayek" width={450} height={600} fetchPriority="high" draggable={false} onDragStart={(e) => e.preventDefault()} />
+                        <img src={portraitUrl} alt="Zaid" width={450} height={600} fetchPriority="high" draggable={false} onDragStart={(e) => e.preventDefault()} />
                         <span className="zaid-slot" aria-hidden="true" />
                         <span className="zaid-zf" aria-hidden="true">ZF</span>
                     </div>
@@ -821,7 +821,7 @@ function Intro({ onFinish }: { onFinish: () => void }) {
                     <rect x="24" y="42" width="5" height="5" fill="#DF2029" />
                 </g>
             </svg>
-            <p className="zaid-intro-word">Zaid Fayek</p>
+            <p className="zaid-intro-word">Zaid</p>
             <span className="zaid-intro-tick" aria-hidden="true" />
             <p className="zaid-intro-role">Web Developer</p>
         </div>
@@ -999,7 +999,7 @@ export function App() {
                         </div>
                         <div className="zaid-band-inner">
                             <header className="zaid-hdr">
-                                <p className="zaid-brand">Zaid Fayek<span>Web Developer</span></p>
+                                <p className="zaid-brand">Zaid<span>Web Developer</span></p>
                                 <nav className="zaid-nav" aria-label="Sections">
                                     <a href="#work">Work</a>
                                     <a href="#services">Services</a>
@@ -1138,7 +1138,7 @@ export function App() {
 
                 <footer className="zaid-footer">
                     <div className="zaid-fcols" data-reveal>
-                        <div><p className="zaid-eyebrow">Zaid Fayek</p><p className="zaid-muted">Web Developer</p></div>
+                        <div><p className="zaid-eyebrow">Zaid</p><p className="zaid-muted">Web Developer</p></div>
                         <div>
                             <a href="#work">Work</a><a href="#services">Services</a><a href="#contact" onClick={(e) => { e.preventDefault(); revealCta(); }}>Contact</a>
                             <button type="button" className="zaid-replay" onClick={() => { setIntroKey((k) => k + 1); setIntroOn(true); }}>Replay intro</button>
