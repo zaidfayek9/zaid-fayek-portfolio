@@ -1217,7 +1217,7 @@ html.zaid-force-still [data-reveal] {
         margin: 0;
     }
     /* the text starts below the card instead of running under it */
-    .zaid-hero-body { padding-top: calc(var(--card-w) * 4 / 3 + 4px); }
+    .zaid-hero-body { padding-top: calc(var(--card-w) * 4 / 3 - 48px); }
 }
 
 
@@ -1295,7 +1295,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 .zaid-hang {
     position: absolute;
     right: calc(80px - var(--bleed-r, 0px));
-    top: calc(var(--band-h) - 250px);
+    top: calc(var(--band-h) - 202px);
     width: 260px;
     z-index: 2;
     --web-w: 340px;
@@ -1332,16 +1332,16 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
     vector-effect: non-scaling-stroke;
 }
 
-.w-frame { stroke-width: 1; stroke-opacity: calc(0.40 * var(--radii, 1)); }
-.w-radii { stroke-width: 1; stroke-opacity: calc(0.40 * var(--radii, 1)); }
-.w-hub { stroke-width: 0.7; stroke-opacity: calc(0.34 * var(--radii, 1)); }
+.w-frame { stroke-width: 0.75; stroke-opacity: calc(0.44 * var(--radii, 1)); }
+.w-radii { stroke-width: 0.75; stroke-opacity: calc(0.44 * var(--radii, 1)); }
+.w-hub { stroke-width: 0.55; stroke-opacity: calc(0.38 * var(--radii, 1)); }
 .w-spiral {
-    stroke-width: 1;
-    stroke-opacity: 0.55;
+    stroke-width: 0.75;
+    stroke-opacity: 0.6;
     stroke-dasharray: 1;
     stroke-dashoffset: calc(1 - var(--spiral, 1));
 }
-.w-thread { stroke: #F5F5F5; stroke-width: 1; stroke-opacity: 0.62; }
+.w-thread { stroke: #F5F5F5; stroke-width: 0.75; stroke-opacity: 0.66; }
 
 .zaid-spider {
     position: absolute;
@@ -1371,7 +1371,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 @media (max-width: 1179px) {
     .zaid-hang {
         right: 0;
-        top: calc(var(--band-h) - 80px);
+        top: calc(var(--band-h) - 52px);
         width: var(--card-w);
         margin: 0;
         --web-w: calc(var(--card-w) * 1.743);
