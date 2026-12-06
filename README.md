@@ -1,4 +1,4 @@
-# Zaid Fayek — portfolio
+# Zaid — portfolio
 
 The portfolio site, built as a React + Vite single page. One black band at the
 top, a lanyard ID card hanging in it, and the work below.
