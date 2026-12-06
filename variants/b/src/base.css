@@ -1,0 +1,33 @@
+/* page ground and the host card frame: the page itself is src/style.css */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+    background: #FDFCFB;
+    color: #4D3533;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+main.file-card {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #FDFCFB;
+}
+@media (min-width: 768px) { main.file-card { padding: 36px; } }
+main.file-card > * { min-width: 0; }
+.file-closing {
+    max-width: 72ch;
+    margin: 0;
+    color: rgba(77, 53, 51, 0.7);
+    font-size: 14px;
+    line-height: 24px;
+}
