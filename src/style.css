@@ -2033,3 +2033,11 @@ button.zaid-pcard {
     .zaid-ind-dot { transition: none; }
     .zaid-row .zaid-shot { transition: none; }
 }
+
+/* the page ground is the page's own paper from edge to edge: the window,
+   the host card around the column and its padding all take the same colour,
+   so nothing off-white shows left, right or below the last section. only the
+   colour changes, no box moves */
+html:has(.zaid-page),
+html:has(.zaid-page) body,
+.file-card:has(.zaid-page) { background: #F5F5F5; }
