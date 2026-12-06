@@ -1614,3 +1614,165 @@ button.zaid-pcard {
 @media (prefers-reduced-motion: reduce) {
     .zaid-cs, .zaid-cs-shot { scroll-behavior: auto; }
 }
+
+/* ---- projects: one stage, four covers over it, the live site inside ------- */
+.zaid-stage-block { margin-top: 40px; }
+
+.zaid-stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(11, 11, 11, 0.16);
+    background: rgba(11, 11, 11, 0.045);
+    aspect-ratio: 16 / 10;
+}
+.zaid-stage:not(.zaid-stage-open) {
+    display: flex;
+    align-items: center;
+    padding: 40px 0;
+}
+.zaid-stage-open { background: #fff; }
+
+.zaid-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 150ms linear;
+}
+.zaid-frame.is-in { opacity: 1; }
+
+.zaid-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.zaid-row-big {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+}
+
+.zaid-stage-hint {
+    margin: 16px 0 0;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+/* the small cards: the same four, held beside the stage while one is open */
+.zaid-row .zaid-pcard { width: 96px; }
+.zaid-row .zaid-shot {
+    border: 1px solid rgba(11, 11, 11, 0.16);
+    transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.zaid-row .zaid-pname {
+    display: block;
+    margin-top: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.35;
+}
+.zaid-row .zaid-pcard:hover .zaid-pname { color: var(--red); }
+.zaid-row .zaid-pcard[aria-current='true'] .zaid-shot {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+}
+.zaid-row .zaid-pcard[aria-current='true'] .zaid-pname { color: var(--red); }
+
+/* the deck under the stage: name and description left, cards right */
+.zaid-deck {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 48px;
+    margin-top: 28px;
+}
+.zaid-deck-main { max-width: 640px; }
+.zaid-deck-cat {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    margin: 18px 0 0;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--red);
+}
+.zaid-deck-n { color: rgba(11, 11, 11, 0.45); }
+.zaid-deck-side { flex: 0 0 auto; }
+.zaid-deck-tab {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(11, 11, 11, 0.3);
+    padding-bottom: 3px;
+}
+.zaid-deck-tab:hover { color: var(--red); border-bottom-color: var(--red); }
+.zaid-deck-tab:focus-visible,
+.zaid-row .zaid-pcard:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 4px;
+}
+
+/* the thin indicator: a line, a dot on the active index, the index number */
+.zaid-ind {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 40px;
+}
+.zaid-ind-line {
+    position: relative;
+    flex: 1 1 auto;
+    height: 1px;
+    background: rgba(11, 11, 11, 0.22);
+}
+.zaid-ind-dot {
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--red);
+    transition: left 380ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.zaid-ind-num {
+    flex: 0 0 auto;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    opacity: 0.6;
+}
+
+@media (max-width: 900px) {
+    .zaid-stage:not(.zaid-stage-open) {
+        aspect-ratio: auto;
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+    .zaid-row-big { grid-template-columns: 1fr; gap: 32px; }
+    .zaid-stage-open { aspect-ratio: 4 / 5; }
+    .zaid-deck { flex-direction: column; gap: 24px; }
+    .zaid-deck-main { max-width: none; }
+    .zaid-deck-side { width: 100%; }
+    .zaid-row { flex-wrap: wrap; }
+    .zaid-ind { margin-top: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zaid-frame { transition: none; }
+    .zaid-ind-dot { transition: none; }
+    .zaid-row .zaid-shot { transition: none; }
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Closing, FileCard } from '@instinct/files';
 import portraitUrl from './assets/portrait.webp';
 import shotTisethor from './assets/cover-tisethor.png';
@@ -13,6 +13,7 @@ import pageAtrak from './assets/shot-atrak.webp';
 type Project = {
     id: string;
     name: string;
+    kind: string;
     line: string;
     href: string;
     img: string;
@@ -27,6 +28,7 @@ type Project = {
 const PROJECTS: Project[] = [
     {
         id: 'tisethor',
+        kind: 'E-commerce demo',
         name: 'TISETHOR',
         line: 'Fictional beauty brand, built as a front-end storefront: home, shop, brand story and a demo bag.',
         href: 'https://zaidfayek9.github.io/tisethor-demo/',
@@ -39,6 +41,7 @@ const PROJECTS: Project[] = [
     },
     {
         id: 'tsuki',
+        kind: 'Restaurant website',
         name: 'Tsuki Mansoura',
         line: 'Arabic sushi restaurant site: a scroll-told origin story, then the menu, offers, chef, hours and booking.',
         href: 'https://zaidfayek9.github.io/tsuki-mansoura/',
@@ -51,6 +54,7 @@ const PROJECTS: Project[] = [
     },
     {
         id: 'ruwaid',
+        kind: 'E-commerce demo',
         name: 'Rowaid',
         line: 'Arabic winter-clothing store: a colour-picking hero, a product grid with prices and offers, and add-to-cart.',
         href: 'https://zaidfayek9.github.io/ruwaid-store-demo/',
@@ -64,6 +68,7 @@ const PROJECTS: Project[] = [
     },
     {
         id: 'atrak',
+        kind: 'Product catalogue',
         name: 'Atrak Yafooh',
         line: 'Arabic perfume house: eight fragrances filtered by family, each with its notes and price, plus a quote request.',
         href: 'https://zaidfayek9.github.io/atrak-yafooh/',
@@ -114,20 +119,25 @@ const WEB_MOBILE = `<svg viewBox="0 0 258 300" preserveAspectRatio="none" aria-h
 const WEB_DESKTOP = `<svg viewBox="0 0 340 400" preserveAspectRatio="none" aria-hidden="true"><path class="w-frame" d="M341.6 198.3 L335.4 237.9 L325.3 283 L305.3 310.7 L280 344.3 L254.2 369 L226.7 391.2 L187.6 397.9 L156.2 396.7 L117.7 391.6 L88.4 374.7 L60.4 349.2 L30 320.6 L11.4 279.5 L7.4 244.4 L-0.9 202.7 L3.6 157.1 L12.2 112.4 L30.6 79.9 L57.3 54.2 L85.7 18.6 L115.4 16.3 L155.3 1.9 L186.3 -2.7 L218.5 13.4 L252.2 25.1 L278.9 55 L310.7 83.6 L327.1 114.3 L337.3 159 L341.6 198.3"/><path class="w-radii" d="M185.3 199.8 L341.6 198.3 M185 203.4 L335.4 237.9 M183.9 207.4 L325.3 283 M182.6 210.3 L305.3 310.7 M180.2 213.4 L280 344.3 M177.7 215.5 L254.2 369 M175 217 L226.7 391.2 M171.6 217.9 L187.6 397.9 M168.7 217.9 L156.2 396.7 M165.3 217.1 L117.7 391.6 M162.6 215.8 L88.4 374.7 M160 213.6 L60.4 349.2 M157.7 210.6 L30 320.6 M155.9 207.1 L11.4 279.5 M155.1 204.1 L7.4 244.4 M154.7 200.2 L-0.9 202.7 M155.1 196.1 L3.6 157.1 M156.2 192.3 L12.2 112.4 M157.7 189.4 L30.6 79.9 M159.7 186.7 L57.3 54.2 M162.7 184.2 L85.7 18.6 M165 183 L115.4 16.3 M168.7 182.1 L155.3 1.9 M171.4 182.1 L186.3 -2.7 M174.5 182.8 L218.5 13.4 M177.4 184.2 L252.2 25.1 M180.1 186.5 L278.9 55 M182.5 189.6 L310.7 83.6 M183.9 192.4 L327.1 114.3 M185 196.3 L337.3 159"/><path class="w-hub" d="M160.7 200 a9.3 14.4 0 1 0 18.7 0 a9.3 14.4 0 1 0 -18.7 0"/><path class="w-spiral" d="M340 200 L338 226 L333.2 251.5 L325.7 275.9 L315.5 298.8 L302.9 320 L288.1 338.9 L271.4 355.4 L253 369.2 L233.4 379.9 L212.7 387.6 L191.5 392 L170 393.1 L148.6 390.8 L127.8 385.4 L107.8 376.8 L88.9 365.2 L71.6 350.9 L56 334.1 L42.5 315.1 L31.2 294.3 L22.4 271.9 L16.1 248.5 L12.5 224.4 L11.6 200 L13.4 175.7 L17.9 152.1 L25 129.3 L34.4 107.9 L46.2 88.2 L60 70.5 L75.5 55.2 L92.6 42.4 L111 32.3 L130.2 25.2 L150 21.1 L170 20.1 L189.9 22.2 L209.3 27.3 L228 35.3 L245.5 46.1 L261.7 59.4 L276.2 75 L288.8 92.7 L299.3 112.2 L307.6 133 L313.4 154.8 L316.7 177.3 L317.6 200 L315.9 222.6 L311.7 244.7 L305.1 265.9 L296.3 285.8 L285.4 304.1 L272.5 320.6 L258 334.9 L242.1 346.9 L225 356.2 L207.1 362.8 L188.6 366.6 L170 367.6 L151.5 365.7 L133.3 360.9 L116 353.5 L99.6 343.4 L84.5 331 L71 316.4 L59.3 299.9 L49.5 281.8 L41.8 262.5 L36.4 242.1 L33.3 221.2 L32.5 200 L34.1 178.9 L38 158.4 L44.1 138.6 L52.3 120.1 L62.5 103 L74.5 87.6 L88 74.3 L102.9 63.2 L118.8 54.5 L135.4 48.3 L152.6 44.7 L170 43.9 L187.3 45.6 L204.1 50.1 L220.3 57 L235.6 66.4 L249.6 77.9 L262.2 91.5 L273.1 106.9 L282.3 123.7 L289.4 141.8 L294.5 160.8 L297.4 180.3 L298.1 200 L296.6 219.6 L293 238.8 L287.3 257.2 L279.6 274.5 L270.2 290.4 L259 304.7 L246.4 317.1 L232.6 327.5 L217.7 335.6 L202.2 341.4 L186.2 344.7 L170 345.5 L153.9 343.8 L138.2 339.7 L123.1 333.2 L108.9 324.5 L95.8 313.7 L84.1 301.1 L73.9 286.8 L65.4 271 L58.7 254.2 L54 236.6 L51.3 218.4 L50.6 200 L52 181.7 L55.4 163.9 L60.7 146.7 L67.8 130.6 L76.7 115.8 L87.1 102.4 L98.8 90.9 L111.7 81.2 L125.5 73.7 L140 68.3 L154.9 65.2 L170 64.4 L185 66 L199.6 69.8 L213.7 75.9 L226.9 84 L239.1 94 L250 105.8 L259.5 119.2 L267.5 133.8 L273.7 149.5 L278.1 165.9 L280.6 182.9 L281.2 200 L279.9 217 L276.8 233.7 L271.8 249.6 L265.2 264.7 L256.9 278.5 L247.3 290.9 L236.3 301.7 L224.3 310.7 L211.4 317.7 L197.9 322.7 L184.1 325.6 L170 326.3 L156 324.8 L142.4 321.3 L129.3 315.7 L117 308.1 L105.6 298.7 L95.4 287.7 L86.6 275.3 L79.2 261.7 L73.4 247.1 L69.3 231.7 L67 216 L66.4 200 L67.6 184.1 L70.5 168.6 L75.1 153.8 L81.3 139.8 L89 126.9 L98 115.3 L108.2 105.3 L119.4 96.9 L131.4 90.3 L144 85.7 L156.9 83 L170 82.3 L183 83.7 L195.7 87 L207.9 92.2 L219.4 99.3 L230 108 L239.5 118.3 L247.7 129.8 L254.6 142.5 L260 156.1 L263.8 170.4 L266 185.1 L266.5 200 L265.4 214.8 L262.7 229.2 L258.4 243.1 L252.6 256.1 L245.5 268.1 L237.1 278.9 L227.6 288.3 L217.1 296.1 L206 302.2 L194.3 306.5 L182.2 309 L170 309.6 L157.9 308.4 L146 305.3 L134.7 300.4 L123.9 293.8 L114.1 285.7 L105.3 276.2 L97.6 265.4 L91.2 253.5 L86.2 240.9 L82.6 227.6 L80.6 213.9 L80 200 L81.1 186.2 L83.6 172.8 L87.6 159.9 L93 147.7 L99.7 136.5 L107.5 126.5 L116.4 117.8 L126.1 110.5 L136.5 104.8 L147.4 100.7 L158.6 98.4 L170 97.8 L181.3 99 L192.3 101.9 L202.9 106.5 L212.9 112.6 L222.1 120.1 L230.3 129 L237.5 139.1 L243.4 150.1 L248.1 161.9 L251.4 174.3 L253.3 187.1 L253.8 200 L252.9 212.8 L250.5 225.4 L246.8 237.4 L241.7 248.7 L235.5 259.1 L228.2 268.5 L220 276.6 L210.9 283.4 L201.2 288.7 L191.1 292.5 L180.6 294.6 L170 295.2 L159.5 294.1 L149.2 291.4 L139.3 287.2 L130 281.5 L121.5 274.4 L113.8 266.1 L107.1 256.8 L101.6 246.5 L97.2 235.5 L94.1 223.9 L92.3 212 L91.9 200 L92.8 188 L95 176.4 L98.5 165.2 L103.2 154.6 L109 144.9 L115.7 136.2 L123.4 128.6 L131.9 122.3 L140.9 117.3 L150.4 113.8 L160.1 111.8 L170 111.3 L179.8 112.3 L189.4 114.8 L198.6 118.8 L207.2 124.1 L215.2 130.7 L222.4 138.4 L228.6 147.1 L233.8 156.7 L237.8 167 L240.7 177.7 L242.3 188.8 L242.8 200 L241.9 211.1 L239.9 222 L236.6 232.5 L232.3 242.3 L226.9 251.3 L220.5 259.5 L213.4 266.5 L205.5 272.4 L197.1 277 L188.3 280.3 L179.2 282.2 L170 282.6 L160.9 281.7 L151.9 279.3 L143.4 275.7 L135.3 270.7 L127.9 264.6 L121.2 257.4 L115.4 249.3 L110.6 240.4 L106.8 230.8 L104.1 220.8 L102.6 210.4 L102.2 200 L103 189.6 L104.9 179.5 L107.9 169.7 L112 160.6 L117 152.2 L122.9 144.6 L129.6 138 L136.9 132.5 L144.7 128.2 L153 125.2 L161.4 123.4 L170 123 L178.5 123.9 L186.8 126.1 L194.8 129.5 L202.3 134.1 L209.3 139.8 L215.5 146.5 L220.9 154.1 L225.3 162.4 L228.9 171.3 L231.4 180.7 L232.8 190.3 L233.2 200 L232.4 209.7 L230.7 219.1 L227.8 228.2 L224.1 236.7 L219.4 244.6 L213.9 251.6 L207.7 257.7 L200.8 262.9 L193.5 266.9 L185.9 269.7 L178 271.3 L170 271.7 L162.1 270.9 L154.3 268.9 L146.9 265.7 L139.9 261.4 L133.4 256.1 L127.6 249.8 L122.6 242.8 L118.4 235 L115.1 226.7 L112.8 218 L111.5 209.1 L111.1 200 L111.8 191 L113.5 182.2 L116.1 173.7 L119.6 165.8 L124 158.5 L129.1 151.9 L134.9 146.2 L141.3 141.4 L148.1 137.7 L155.2 135.1 L162.6 133.5 L170 133.2 L177.4 133.9 L184.6 135.8 L191.5 138.8 L198.1 142.8 L204.1 147.8 L209.5 153.6 L214.1 160.1 L218 167.4 L221.1 175.1 L223.3 183.2 L224.5 191.6 L224.8 200 L224.2 208.4 L222.7 216.6 L220.2 224.5 L216.9 231.9 L212.9 238.7 L208.1 244.8 L202.7 250.1 L196.8 254.6 L190.4 258 L183.8 260.5 L176.9 261.9 L170 262.3 L163.1 261.6 L156.4 259.8 L149.9 257 L143.8 253.3 L138.3 248.7 L133.2 243.3 L128.9 237.1 L125.2 230.4 L122.4 223.2 L120.4 215.6 L119.2 207.9 L118.9 200 L119.5 192.2 L120.9 184.5 L123.2 177.2 L126.3 170.3 L130.1 163.9 L134.5 158.2 L139.5 153.3 L145.1 149.2 L151 145.9 L157.2 143.6 L163.5 142.3 L170 142 L176.4 142.6 L182.7 144.3 L188.7 146.9 L194.4 150.3 L199.6 154.6 L204.3 159.7 L208.3 165.4 L211.7 171.7 L214.4 178.4 L216.2 185.4 L217.3 192.7 L217.6 200" pathLength="1"/><line class="w-thread" x1="170" y1="0" x2="170" y2="200"/></svg>`;
 
 function Projects() {
-    // the case study opens inside the section: no modal, no route change
+    // one stage for the whole section: the four covers sit side by side over
+    // it, and picking one opens it to fill the stage with the project's own
+    // live site, framed at full size. Nothing is drawn over the frame.
     const [openId, setOpenId] = useState<string | null>(null);
+    const stage = useRef<HTMLDivElement | null>(null);
+    const frame = useRef<HTMLIFrameElement | null>(null);
     const cards = useRef<Record<string, HTMLButtonElement | null>>({});
-    const study = useRef<HTMLDivElement | null>(null);
-    const saved = useRef(0);
+    const pending = useRef<{ rect: DOMRect; img: string } | null>(null);
+
     const reduced = () =>
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const open = (id: string) => {
-        // the page can be the document or a scrollable card around it, so the
-        // position is kept as the card itself rather than a scroll number
-        saved.current = 0;
-        setOpenId(id);
+    const open = (p: Project) => {
+        const btn = cards.current[p.id];
+        const shot = btn ? btn.querySelector<HTMLElement>('.zaid-shot') : null;
+        const rect = shot ? shot.getBoundingClientRect() : null;
+        pending.current = rect && rect.width > 0 ? { rect, img: p.img } : null;
+        setOpenId(p.id);
     };
 
     const back = () => {
@@ -141,86 +151,167 @@ function Projects() {
         });
     };
 
-    useEffect(() => {
-        if (!openId) return;
-        const box = study.current;
-        if (!box) return;
-        box.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
-        const title = box.querySelector<HTMLElement>('.zaid-cs-title');
-        if (title) title.focus({ preventScroll: true });
+    // the cover the visitor picked grows out of its own card into the stage
+    // over 380ms, and the live frame comes up underneath it at 240ms
+    useLayoutEffect(() => {
+        const p = pending.current;
+        pending.current = null;
+        if (!openId || !p) return;
+        const stageEl = stage.current;
+        if (!stageEl) return;
+        const el = frame.current;
+        const show = () => { if (el) el.classList.add('is-in'); };
+        const to = stageEl.getBoundingClientRect();
+        if (reduced() || !to.width) {
+            show();
+            return;
+        }
+        const veil = document.createElement('div');
+        veil.className = 'zaid-veil';
+        veil.style.cssText =
+            'position:fixed;pointer-events:none;z-index:80;' +
+            `left:${p.rect.left}px;top:${p.rect.top}px;` +
+            `width:${p.rect.width}px;height:${p.rect.height}px;` +
+            `background-image:url("${p.img}");background-size:cover;background-position:center;`;
+        document.body.appendChild(veil);
+        const ease = 'cubic-bezier(0.23, 1, 0.32, 1)';
+        const move =
+            `left 380ms ${ease}, top 380ms ${ease}, width 380ms ${ease}, height 380ms ${ease}`;
+        requestAnimationFrame(() => {
+            veil.style.transition = move;
+            veil.style.left = `${to.left}px`;
+            veil.style.top = `${to.top}px`;
+            veil.style.width = `${to.width}px`;
+            veil.style.height = `${to.height}px`;
+        });
+        const t1 = window.setTimeout(show, 240);
+        const t2 = window.setTimeout(() => {
+            veil.style.transition = `${move}, opacity 140ms linear`;
+            veil.style.opacity = '0';
+        }, 300);
+        const t3 = window.setTimeout(() => veil.remove(), 470);
+        return () => {
+            window.clearTimeout(t1);
+            window.clearTimeout(t2);
+            window.clearTimeout(t3);
+            veil.remove();
+        };
     }, [openId]);
 
-    const project = openId ? PROJECTS.find((p) => p.id === openId) : null;
+    const project = openId ? PROJECTS.find((p) => p.id === openId) || null : null;
+    const idx = project ? PROJECTS.findIndex((p) => p.id === project.id) + 1 : 0;
+    const num = (n: number) => String(n).padStart(2, '0');
 
-    if (project) {
-        const idx = PROJECTS.findIndex((p) => p.id === project.id) + 1;
+    const row = (big: boolean) => (
+        <div className={big ? 'zaid-row zaid-row-big' : 'zaid-row'}>
+            {PROJECTS.map((p) => {
+                const active = p.id === openId;
+                return (
+                    <button
+                        key={p.id}
+                        type="button"
+                        className="zaid-pcard"
+                        aria-current={active ? 'true' : undefined}
+                        ref={(el) => { cards.current[p.id] = el; }}
+                        onClick={() => open(p)}
+                    >
+                        <span className="zaid-shot">
+                            <img src={p.img} alt={`${p.name} cover`} width={1200} height={1500} loading="lazy" />
+                        </span>
+                        <span className="zaid-pname">{p.name}</span>
+                        {big && <span className="zaid-pline">{p.line}</span>}
+                    </button>
+                );
+            })}
+        </div>
+    );
+
+    if (!project) {
         return (
-            <div
-                className="zaid-cs"
-                ref={study}
-                onKeyDown={(e) => { if (e.key === 'Escape') back(); }}
-            >
-                <div className="zaid-cs-bar">
-                    <button type="button" className="zaid-cs-back" onClick={back}>
-                        <span aria-hidden="true">&#8592;</span> Back to Selected Projects
-                    </button>
-                    <span className="zaid-cs-idx" aria-hidden="true">{String(idx).padStart(2, '0')}</span>
+            <div className="zaid-stage-block">
+                <div className="zaid-stage" ref={stage}>
+                    {row(true)}
                 </div>
-
-                <h3 className="zaid-cs-title" tabIndex={-1}>{project.name}</h3>
-                <p className="zaid-cs-line">{project.line}</p>
-
-                <figure className="zaid-cs-shot">
-                    <img src={project.page} alt={`${project.name}, a page from the built site`} loading="lazy" />
-                </figure>
-
-                <dl className="zaid-cs-axes">
-                    {AXES.map((axis) => (
-                        <div className="zaid-cs-axis" key={axis.key}>
-                            <dt>{axis.label}</dt>
-                            <dd>
-                                {project[axis.key] ? (
-                                    project[axis.key]
-                                ) : (
-                                    <span className="zaid-cs-draft">
-                                        Draft, to be written by Zaid. Not published as fact.
-                                    </span>
-                                )}
-                            </dd>
-                        </div>
-                    ))}
-                </dl>
-
-                <div className="zaid-cs-foot">
-                    <a className="zaid-btn zaid-ghost" href={project.href} target="_blank" rel="noopener">
-                        View Live Project <span aria-hidden="true">&#8599;</span>
-                    </a>
-                    <button type="button" className="zaid-cs-back" onClick={back}>
-                        <span aria-hidden="true">&#8592;</span> Back to Selected Projects
-                    </button>
-                </div>
+                <p className="zaid-stage-hint">
+                    Pick a project and it opens here, live, at full size.
+                </p>
             </div>
         );
     }
 
     return (
-        <div className="zaid-grid-projects">
-            {PROJECTS.map((p, idx) => (
-                <button
-                    key={p.id}
-                    type="button"
-                    className="zaid-pcard"
-                    ref={(el) => { cards.current[p.id] = el; }}
-                    onClick={() => open(p.id)}
-                >
-                    <span className="zaid-shot">
-                        <img src={p.img} alt={`${p.name} cover`} width={1200} height={1500} loading="lazy" />
-                    </span>
-                    <span className="zaid-pname">{p.name}</span>
-                    <span className="zaid-pline">{p.line}</span>
-                    <span className="zaid-pcue">View case study <span aria-hidden="true">&#8594;</span></span>
+        <div
+            className="zaid-stage-block"
+            onKeyDown={(e) => { if (e.key === 'Escape') back(); }}
+        >
+            <div className="zaid-stage zaid-stage-open" ref={stage}>
+                <iframe
+                    ref={frame}
+                    className="zaid-frame"
+                    src={project.href}
+                    title={`${project.name}: the live project, running inside this page`}
+                    loading="lazy"
+                />
+            </div>
+
+            <div className="zaid-deck">
+                <div className="zaid-deck-main">
+                    <button type="button" className="zaid-cs-back" onClick={back}>
+                        <span aria-hidden="true">&#8592;</span> Back to Selected Projects
+                    </button>
+                    <p className="zaid-deck-cat">
+                        <span>{project.kind}</span>
+                        <span className="zaid-deck-n">{num(idx)} / {num(PROJECTS.length)}</span>
+                    </p>
+                    <h3 className="zaid-cs-title" tabIndex={-1}>{project.name}</h3>
+                    <p className="zaid-cs-line">{project.line}</p>
+                    <a
+                        className="zaid-deck-tab"
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        Open it in its own tab <span aria-hidden="true">&#8599;</span>
+                    </a>
+                </div>
+                <div className="zaid-deck-side">{row(false)}</div>
+            </div>
+
+            <div className="zaid-ind" aria-hidden="true">
+                <span className="zaid-ind-line">
+                    <span
+                        className="zaid-ind-dot"
+                        style={{ left: `${((idx - 1) / Math.max(PROJECTS.length - 1, 1)) * 100}%` }}
+                    />
+                </span>
+                <span className="zaid-ind-num">{num(idx)} / {num(PROJECTS.length)}</span>
+            </div>
+
+            <dl className="zaid-cs-axes">
+                {AXES.map((axis) => (
+                    <div className="zaid-cs-axis" key={axis.key}>
+                        <dt>{axis.label}</dt>
+                        <dd>
+                            {project[axis.key] ? (
+                                project[axis.key]
+                            ) : (
+                                <span className="zaid-cs-draft">
+                                    Draft, to be written by Zaid. Not published as fact.
+                                </span>
+                            )}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+
+            <div className="zaid-cs-foot">
+                <a className="zaid-btn zaid-ghost" href={project.href} target="_blank" rel="noopener">
+                    View Live Project <span aria-hidden="true">&#8599;</span>
+                </a>
+                <button type="button" className="zaid-cs-back" onClick={back}>
+                    <span aria-hidden="true">&#8592;</span> Back to Selected Projects
                 </button>
-            ))}
+            </div>
         </div>
     );
 }
