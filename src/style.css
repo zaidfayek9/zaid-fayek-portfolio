@@ -1556,8 +1556,10 @@ button.zaid-pcard {
     line-height: 1;
     letter-spacing: -0.02em;
 }
-.zaid-cs-title:focus { outline: none; }
-.zaid-cs-title:focus-visible { outline: 3px solid var(--red); outline-offset: 6px; }
+/* focus is moved here for screen readers; a ring on a heading reads as a bug,
+   so it is suppressed on this element only. The card and Back keep theirs. */
+.zaid-cs-title:focus,
+.zaid-cs-title:focus-visible { outline: none; }
 .zaid-cs-line {
     margin: 14px 0 0;
     max-width: 60ch;
@@ -1600,8 +1602,8 @@ button.zaid-pcard {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    justify-content: flex-start;
+    gap: 32px;
     padding-top: 28px;
     border-top: 1px solid rgba(11, 11, 11, 0.14);
 }
