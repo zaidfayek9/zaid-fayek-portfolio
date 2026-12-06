@@ -1023,9 +1023,23 @@ html, body { overflow-x: clip; }
 
 /* ---------- contact ---------- */
 
+/* the contact block holds the cup and nothing else, and it is not on the page
+   at all until the person presses Send or follows a Contact link. display:none,
+   so it leaves no empty block behind; when it does appear it comes in quietly */
 .zaid-cta {
-    padding: 88px 0;
+    display: none;
+    padding: 56px 0;
     text-align: center;
+}
+
+.zaid-cta.is-revealed {
+    display: block;
+    animation: zaid-cta-in 460ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes zaid-cta-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
 }
 
 /* the cup and the words: stacked on a wide screen, one line on a phone so the
@@ -1083,6 +1097,9 @@ html, body { overflow-x: clip; }
 }
 
 .zaid-fcols a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the one email on the page, on its own in the footer */
+.zaid-fmail { margin-top: 40px; }
 
 .zaid-muted { margin: 6px 0 0; color: #444; }
 
@@ -1214,7 +1231,7 @@ html.zaid-motion [data-reveal].is-in {
     }
 
     .zaid-sec { padding: 56px 0; }
-    .zaid-cta { padding: 64px 0; }
+    .zaid-cta { padding: 40px 0; }
     .zaid-form-wrap { gap: 32px; }
     .zaid-cta-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
     .zaid-cta-row .zaid-cup { width: 76px; height: 76px; margin: 0; flex: 0 0 auto; }
@@ -1337,6 +1354,7 @@ html.zaid-frame-lock { overflow: hidden; }
     .zaid-card-foot { animation: none; opacity: 1; transform: none; }
     .zaid-hero-body > * { animation: none; }
     [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .zaid-cta.is-revealed { animation: none; }
     .zaid-pname span,
     .zaid-pack h3,
     .zaid-mail { transition: none; }

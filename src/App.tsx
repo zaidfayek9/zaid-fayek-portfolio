@@ -896,24 +896,18 @@ export function App() {
         return () => window.removeEventListener('resize', set);
     }, []);
 
-    const [cupOn, setCupOn] = useState(false);
+    // the contact block is not on the page until the person asks for it. Send
+    // reveals it, and it sends nothing; the two Contact links reveal it too,
+    // because they used to scroll to something that would no longer be there
+    const [ctaOn, setCtaOn] = useState(false);
     const ctaRef = useRef<HTMLElement>(null);
-    // the cup belongs to the contact block: it shows when the block comes into
-    // view, so the space it takes is never an empty hole above the words
-    useEffect(() => {
-        const el = ctaRef.current;
-        if (!el) return;
-        const io = new IntersectionObserver((entries) => {
-            if (entries.some((e) => e.isIntersecting)) { setCupOn(true); io.disconnect(); }
-        }, { threshold: 0.25 });
-        io.observe(el);
-        return () => io.disconnect();
-    }, []);
-    // Send has nothing to send: it takes the person to the contact block and
-    // shows the cup, and it never claims a message went anywhere
-    const goToCta = () => {
-        setCupOn(true);
-        ctaRef.current?.scrollIntoView({ block: 'center' });
+    const revealCta = () => {
+        setCtaOn(true);
+        // the block is display:none until this state lands, so scroll to it
+        // only once React has put it back into the layout
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            ctaRef.current?.scrollIntoView({ block: 'center' });
+        }));
     };
     const [introOn, setIntroOn] = useState(true);
     const [introKey, setIntroKey] = useState(0);
@@ -994,7 +988,7 @@ export function App() {
                                 <nav className="zaid-nav" aria-label="Sections">
                                     <a href="#work">Work</a>
                                     <a href="#services">Services</a>
-                                    <a href="#contact">Contact</a>
+                                    <a href="#contact" onClick={(e) => { e.preventDefault(); revealCta(); }}>Contact</a>
                                 </nav>
                             </header>
                         </div>
@@ -1093,25 +1087,19 @@ export function App() {
                             )}
                             <div className="zaid-field"><label htmlFor="zaid-budget">Expected budget</label><input id="zaid-budget" className="zaid-input" disabled placeholder="Optional, your words" /></div>
                             <div className="zaid-field"><label htmlFor="zaid-brief">Project brief</label><textarea id="zaid-brief" className="zaid-input zaid-ta" disabled placeholder="The idea, or the requirements you already have" /></div>
-                            <button type="button" className="zaid-btn" onClick={goToCta} aria-describedby="zaid-send-note">Send</button>
-                            <p className="zaid-note" id="zaid-send-note">Nothing is sent from this preview. Send takes you to the email below. The form goes live when a provider is chosen; picking Other already shows the extra field.</p>
+                            <button type="button" className="zaid-btn" onClick={revealCta} aria-describedby="zaid-send-note">Send</button>
+                            <p className="zaid-note" id="zaid-send-note">Nothing is sent from this preview. Send reveals the cup below and sends nothing. The email is in the footer. The form goes live when a provider is chosen; picking Other already shows the extra field.</p>
                         </div>
                         <div className="zaid-form-note" data-reveal style={{ '--d': '230ms' } as React.CSSProperties}>
-                            <p>The email below is the working route. When the form is live it will sit here, and a failed send will keep what you typed.</p>
+                            <p>The email in the footer is the working route. When the form is live it will sit here, and a failed send will keep what you typed.</p>
                         </div>
                     </div>
                 </section>
 
-                <section ref={ctaRef} className={cupOn ? 'zaid-cta is-revealed' : 'zaid-cta'} data-reveal>
+                <section ref={ctaRef} className={ctaOn ? 'zaid-cta is-revealed' : 'zaid-cta'}>
                     <div className="zaid-cta-row">
                         <Cup />
-                        <h2>Let&rsquo;s Start Working</h2>
                     </div>
-                    <a
-                        className="zaid-mail"
-                        href="mailto:zaidfayek9@gmail.com"
-                        onClick={() => setCupOn(true)}
-                    >zaidfayek9@gmail.com</a>
                 </section>
 
                 </main>
@@ -1120,13 +1108,16 @@ export function App() {
                     <div className="zaid-fcols" data-reveal>
                         <div><p className="zaid-eyebrow">Zaid Fayek</p><p className="zaid-muted">Web Developer</p></div>
                         <div>
-                            <a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a>
+                            <a href="#work">Work</a><a href="#services">Services</a><a href="#contact" onClick={(e) => { e.preventDefault(); revealCta(); }}>Contact</a>
                             <button type="button" className="zaid-replay" onClick={() => { setIntroKey((k) => k + 1); setIntroOn(true); }}>Replay intro</button>
                         </div>
                         <div>
                             <a href="https://www.linkedin.com/in/zaid-fayek-646664327/" target="_blank" rel="noopener">LinkedIn</a>
                             <a href="https://github.com/zaidfayek9" target="_blank" rel="noopener">GitHub</a>
                         </div>
+                    </div>
+                    <div className="zaid-fmail" data-reveal style={{ '--d': '60ms' } as React.CSSProperties}>
+                        <a className="zaid-mail" href="mailto:zaidfayek9@gmail.com">zaidfayek9@gmail.com</a>
                     </div>
                     <p className="zaid-honest" data-reveal style={{ '--d': '90ms' } as React.CSSProperties}>Each card opens the live site in a new tab.</p>
                 </footer>
