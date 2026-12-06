@@ -841,7 +841,13 @@ export function App() {
             // very wide windows: scale the whole design with the window, so a 2830px
             // viewport reads like the approved 1440 layout instead of a small column
             // floating in white. The zoom is applied on the host card in CSS.
-            const z = Math.max(1, document.documentElement.clientWidth / 1440);
+            // never let the scaled stage grow taller than the window: the 16:10
+            // stage is 800 tall at z = 1, and ~340px below it is the deck, so cap
+            // the zoom by height as well as by width or the stage's bottom lands
+            // under the fold on a wide, short screen (his 4224 x 2022)
+            const byWidth = document.documentElement.clientWidth / 1440;
+            const byHeight = (document.documentElement.clientHeight - 340) / 800;
+            const z = Math.max(1, Math.min(byWidth, byHeight));
             if (host) host.style.setProperty('--z', String(z));
             const b = page.getBoundingClientRect();
             // rect values are in visual px once the card is zoomed; the band's
