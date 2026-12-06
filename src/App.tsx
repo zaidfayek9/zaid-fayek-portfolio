@@ -77,6 +77,7 @@ function CardC() {
     const cardRef = useRef<HTMLDivElement>(null);
     const spiderRef = useRef<HTMLSpanElement>(null);
     const webRef = useRef<HTMLDivElement>(null);
+    const ropeRef = useRef<SVGPathElement>(null);
 
     useEffect(() => {
         const card = cardRef.current;
@@ -160,13 +161,19 @@ function CardC() {
         const hang = card.parentElement as HTMLElement | null;
 
         // ---- drag and throw -------------------------------------------------
-        // the card is picked up and carried: it follows the pointer anywhere on
-        // the page, leans with the movement, and when it is let go the strap
-        // pulls it back to its hanging point and it swings on it.
-        const OMEGA0 = (2 * Math.PI) / 1.1;    // the measured 1.1s swing
-        const K = OMEGA0 * OMEGA0;
-        const C = 2 * 0.928 * OMEGA0;          // x0.6 per half cycle decay
-        const ARM = 173;                       // transform origin to card centre
+        // the card is a mass on a strap. The strap is pinned at the web and
+        // drawn from there to the clip on the card, so while the card is pulled
+        // the strap bends and stretches, and when it is let go the strap pulls
+        // the card back and it swings on it.
+        const OMEGA0 = (2 * Math.PI) / 1.1;      // the measured 1.1s swing
+        const ROPE = 460;                        // strap length, pin to clip
+        const GRAV = OMEGA0 * OMEGA0 * ROPE;     // the gravity that gives that swing
+        const DAMP = 2 * 0.928;                  // x0.6 per half cycle
+        const GIVE = 900;                        // the strap's own stretch
+        const GIVE_D = 9;
+        const L0 = ROPE - GRAV / GIVE;           // hangs at exactly ROPE under its own weight
+        const RMAX = ROPE * 1.35;                // how far the strap will go
+        const ARM = 173;                         // clip to the card's centre
         const zoomOf = () => {
             let z = 1;
             let n: HTMLElement | null = card;
@@ -177,30 +184,39 @@ function CardC() {
             }
             return z;
         };
-        let px = 0;                            // offset of the card's centre
+        let px = 0;                              // the clip, offset from where it hangs
         let py = 0;
         let vx = 0;
         let vy = 0;
-        let tilt = 0;
-        let tv = 0;
         let mode: 'idle' | 'drag' | 'fly' = 'idle';
         let phys = 0;
         let last = 0;
-        let k = 1;                             // zoom of the card's wrapper
-        let rcx = 0;                           // rest centre, page coords
-        let rcy = 0;
-        let halfW = 0;
-        let halfH = 0;
+        let k = 1;                               // zoom of the card's wrapper
+        let ax0 = 0;                             // the pin, in the card's own pixels
+        let restX = 0;                           // where the clip hangs, screen px
+        let restY = 0;
+        const ropePath = ropeRef.current;
 
         const paint = () => {
-            // rotate happens about a point above the card, so shift the
-            // translation back by exactly what the rotation moves the centre
-            const rad = (tilt * Math.PI) / 180;
-            const dx = -ARM * Math.sin(rad);
-            const dy = ARM * (Math.cos(rad) - 1);
+            // the card always leans along the strap
+            const tilt = (-Math.atan2(px, ROPE + py) * 180) / Math.PI;
             card.style.transform =
-                'translate3d(' + (px - dx).toFixed(1) + 'px,' + (py - dy).toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg)';
+                'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg)';
             if (hang) hang.classList.toggle('is-live', mode !== 'idle');
+            if (ropePath) {
+                const qx = ax0 + px;
+                const qy = -10 + py;
+                const len = Math.hypot(qx - ax0, qy + 470);
+                // a slack strap bellies down, a stretched one still bows a little
+                const belly =
+                    Math.max(0, ROPE - len) * 0.55 + Math.min(26, Math.max(0, len - ROPE) * 0.10);
+                const mx = (ax0 + qx) / 2;
+                const my = (-470 + qy) / 2 + belly;
+                ropePath.setAttribute(
+                    'd',
+                    'M' + ax0 + ' -470 Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + qx.toFixed(1) + ' ' + qy.toFixed(1),
+                );
+            }
         };
 
         const physics = (now: number) => {
@@ -209,18 +225,44 @@ function CardC() {
             const n = 4;
             const h = dt / n;
             for (let i = 0; i < n; i++) {
-                vx += (-K * px - C * vx) * h;
-                vy += (-K * py - C * vy) * h;
+                // gravity, and the damping that takes a sixth out of every swing
+                vy += (GRAV - DAMP * vy) * h;
+                vx += -DAMP * vx * h;
                 px += vx * h;
                 py += vy * h;
-                tv += (-K * tilt - C * tv) * h;
-                tilt += tv * h;
+                // the strap: a spring that only pulls, so it never pushes the card
+                let ry = ROPE + py;
+                let r = Math.hypot(px, ry);
+                if (r > L0) {
+                    const over = r - L0;
+                    const ux = px / r;
+                    const uy = ry / r;
+                    const vr = vx * ux + vy * uy;
+                    const ar = -GIVE * over - GIVE_D * vr;
+                    vx += ux * ar * h;
+                    vy += uy * ar * h;
+                }
+                // and it will not go past its limit
+                ry = ROPE + py;
+                r = Math.hypot(px, ry);
+                if (r > RMAX) {
+                    const s = RMAX / r;
+                    px *= s;
+                    py = ry * s - ROPE;
+                    const ux = px / RMAX;
+                    const uy = (ROPE + py) / RMAX;
+                    const vr = vx * ux + vy * uy;
+                    if (vr > 0) {
+                        vx -= ux * vr;
+                        vy -= uy * vr;
+                    }
+                }
             }
             if (
-                Math.abs(px) < 0.4 && Math.abs(py) < 0.4 && Math.abs(tilt) < 0.2 &&
-                Math.abs(vx) < 6 && Math.abs(vy) < 6 && Math.abs(tv) < 4
+                Math.abs(px) < 0.6 && Math.abs(py) < 0.8 &&
+                Math.abs(vx) < 8 && Math.abs(vy) < 8
             ) {
-                px = 0; py = 0; vx = 0; vy = 0; tilt = 0; tv = 0;
+                px = 0; py = 0; vx = 0; vy = 0;
                 mode = 'idle';
                 paint();
                 return;
@@ -229,11 +271,10 @@ function CardC() {
             phys = requestAnimationFrame(physics);
         };
 
-        const throwIt = (ax: number, ay: number, at: number) => {
+        const throwIt = (tx: number, ty: number) => {
             mode = 'fly';
-            vx = Math.max(-5200, Math.min(5200, ax));
-            vy = Math.max(-5200, Math.min(5200, ay));
-            tv = Math.max(-900, Math.min(900, at));
+            vx = Math.max(-6000, Math.min(6000, tx));
+            vy = Math.max(-6000, Math.min(6000, ty));
             cancelAnimationFrame(phys);
             last = performance.now();
             phys = requestAnimationFrame(physics);
@@ -253,15 +294,15 @@ function CardC() {
             cancelAnimationFrame(raf);
             cancelAnimationFrame(phys);
             const b = card.getBoundingClientRect();
-            // the card lives inside a zoomed wrapper on wide windows, so the
-            // offsets it is moved by are in that wrapper's own pixels
             k = zoomOf();
-            rcx = b.left + b.width / 2 - px * k;
-            rcy = b.top + b.height / 2 - py * k;
-            halfW = b.width / 2;
-            halfH = b.height / 2;
-            grabX = e.clientX - (rcx + px * k);
-            grabY = e.clientY - (rcy + py * k);
+            ax0 = card.offsetWidth / 2;
+            // where the clip sits on screen right now, and where it hangs
+            const clipX = b.left + b.width / 2;
+            const clipY = b.top - 10 * k;
+            restX = clipX - px * k;
+            restY = clipY - py * k;
+            grabX = e.clientX - (b.left + b.width / 2);
+            grabY = e.clientY - (b.top + b.height / 2);
             dragPrevX = e.clientX;
             dragPrevY = e.clientY;
             dragT = performance.now();
@@ -278,19 +319,37 @@ function CardC() {
             if (!dragging) return;
             const now = performance.now();
             const dt = Math.max(0.008, (now - dragT) / 1000);
-            velX = (e.clientX - dragPrevX) / dt;
-            velY = (e.clientY - dragPrevY) / dt;
+            velX = (e.clientX - dragPrevX) / dt / k;
+            velY = (e.clientY - dragPrevY) / dt / k;
             dragPrevX = e.clientX;
             dragPrevY = e.clientY;
             dragT = now;
-            // the card's centre goes exactly where the pointer is, kept on screen
-            const minX = (-(rcx - halfW - 6)) / k;
-            const maxX = (window.innerWidth - rcx - halfW - 6) / k;
-            const minY = (-(rcy - halfH - 6)) / k;
-            const maxY = (window.innerHeight - rcy - halfH - 6) / k;
-            px = Math.max(minX, Math.min(maxX, (e.clientX - grabX - rcx) / k));
-            py = Math.max(minY, Math.min(maxY, (e.clientY - grabY - rcy) / k));
-            tilt = Math.max(-20, Math.min(20, -velX * 0.022));
+
+            // the card's centre follows the hand; the strap then decides how far
+            // it can actually be, and which way the card leans
+            const cx = (e.clientX - grabX - (restX + 0)) / k;
+            const cy = (e.clientY - grabY - (restY + ARM * k)) / k;
+            let th = Math.atan2(px, ROPE + py);
+            let nx = px;
+            let ny = py;
+            for (let i = 0; i < 3; i++) {
+                nx = cx - ARM * Math.sin(th);
+                ny = cy - ARM * Math.cos(th);
+                const r = Math.hypot(nx, ROPE + ny);
+                if (r > RMAX) {
+                    const s = RMAX / r;
+                    nx *= s;
+                    ny = (ROPE + ny) * s - ROPE;
+                }
+                th = Math.atan2(nx, ROPE + ny);
+            }
+            // and the card itself stays on the page
+            let sx = restX + nx * k;
+            let sy = restY + ny * k;
+            sx = Math.max(130 * k + 4, Math.min(window.innerWidth - 130 * k - 4, sx));
+            sy = Math.max(4 - 10 * k, Math.min(window.innerHeight - 356 * k - 4, sy));
+            px = (sx - restX) / k;
+            py = (sy - restY) / k;
             paint();
             e.preventDefault();
         };
@@ -299,7 +358,7 @@ function CardC() {
             if (!dragging) return;
             dragging = false;
             try { card.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
-            throwIt(velX, velY, -velX * 0.5);
+            throwIt(velX, velY);
         };
 
         card.addEventListener('pointerdown', onDown);
@@ -319,11 +378,11 @@ function CardC() {
             const t = now - start;
             apply(t);
             if (t < END + 150) raf = requestAnimationFrame(loop);
-            else { px = 0; py = 0; vx = 0; vy = 0; tilt = 0; tv = 0; mode = 'idle'; paint(); }
+            else { px = 0; py = 0; vx = 0; vy = 0; mode = 'idle'; paint(); }
         };
         raf = requestAnimationFrame(loop);
         (window as any).__seekC = (ms: number) => { cancelAnimationFrame(raf); apply(ms); };
-        (window as any).__throwC = (x: number, y: number, t = 0) => throwIt(x, y, t);
+        (window as any).__throwC = (x: number, y: number) => throwIt(x, y);
         return () => {
             cancelAnimationFrame(raf);
             cancelAnimationFrame(phys);
@@ -337,6 +396,9 @@ function CardC() {
     return (
         <div className="zaid-hang">
             <span className="zaid-thread" aria-hidden="true" />
+            <svg className="zaid-rope" aria-hidden="true">
+                <path ref={ropeRef} />
+            </svg>
             <div className="zaid-webwrap" ref={webRef} aria-hidden="true">
                 {/* the web straddles the band edge: the same drawing twice, the
                     white copy clipped to the black band, the dark copy clipped
