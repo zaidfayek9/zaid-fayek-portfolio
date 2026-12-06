@@ -167,6 +167,16 @@ function CardC() {
         const K = OMEGA0 * OMEGA0;
         const C = 2 * 0.928 * OMEGA0;          // x0.6 per half cycle decay
         const ARM = 173;                       // transform origin to card centre
+        const zoomOf = () => {
+            let z = 1;
+            let n: HTMLElement | null = card;
+            while (n) {
+                const zz = parseFloat(getComputedStyle(n).zoom || '1');
+                if (zz && zz !== 1) z *= zz;
+                n = n.parentElement;
+            }
+            return z;
+        };
         let px = 0;                            // offset of the card's centre
         let py = 0;
         let vx = 0;
@@ -176,6 +186,7 @@ function CardC() {
         let mode: 'idle' | 'drag' | 'fly' = 'idle';
         let phys = 0;
         let last = 0;
+        let k = 1;                             // zoom of the card's wrapper
         let rcx = 0;                           // rest centre, page coords
         let rcy = 0;
         let halfW = 0;
@@ -242,12 +253,15 @@ function CardC() {
             cancelAnimationFrame(raf);
             cancelAnimationFrame(phys);
             const b = card.getBoundingClientRect();
-            rcx = b.left + b.width / 2 - px;
-            rcy = b.top + b.height / 2 - py;
+            // the card lives inside a zoomed wrapper on wide windows, so the
+            // offsets it is moved by are in that wrapper's own pixels
+            k = zoomOf();
+            rcx = b.left + b.width / 2 - px * k;
+            rcy = b.top + b.height / 2 - py * k;
             halfW = b.width / 2;
             halfH = b.height / 2;
-            grabX = e.clientX - (rcx + px);
-            grabY = e.clientY - (rcy + py);
+            grabX = e.clientX - (rcx + px * k);
+            grabY = e.clientY - (rcy + py * k);
             dragPrevX = e.clientX;
             dragPrevY = e.clientY;
             dragT = performance.now();
@@ -270,12 +284,12 @@ function CardC() {
             dragPrevY = e.clientY;
             dragT = now;
             // the card's centre goes exactly where the pointer is, kept on screen
-            const minX = -(rcx - halfW - 6);
-            const maxX = window.innerWidth - rcx - halfW - 6;
-            const minY = -(rcy - halfH - 6);
-            const maxY = window.innerHeight - rcy - halfH - 6;
-            px = Math.max(minX, Math.min(maxX, e.clientX - grabX - rcx));
-            py = Math.max(minY, Math.min(maxY, e.clientY - grabY - rcy));
+            const minX = (-(rcx - halfW - 6)) / k;
+            const maxX = (window.innerWidth - rcx - halfW - 6) / k;
+            const minY = (-(rcy - halfH - 6)) / k;
+            const maxY = (window.innerHeight - rcy - halfH - 6) / k;
+            px = Math.max(minX, Math.min(maxX, (e.clientX - grabX - rcx) / k));
+            py = Math.max(minY, Math.min(maxY, (e.clientY - grabY - rcy) / k));
             tilt = Math.max(-20, Math.min(20, -velX * 0.022));
             paint();
             e.preventDefault();
