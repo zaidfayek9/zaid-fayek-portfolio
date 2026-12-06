@@ -421,13 +421,17 @@ export function App() {
         const launch = document.querySelector<HTMLElement>('.zaid-launch');
         const card = document.querySelector<HTMLElement>('.zaid-hang .zaid-card');
         if (!launch || !card) return;
+        const pageEl = document.querySelector<HTMLElement>('.zaid-page');
         let raf = 0;
         const tick = () => {
             const c = card.getBoundingClientRect();
             const l = launch.getBoundingClientRect();
             const hit = c.left < l.right && c.right > l.left && c.top < l.bottom && c.bottom > l.top;
             if (hit) {
-                const cut = Math.max(0, Math.min(l.width, c.left - l.left));
+                // rects are visual px; the gradient is laid out in CSS px, so on a
+                // zoomed wide window the scale has to come back out
+                const k = pageEl && pageEl.offsetWidth ? pageEl.getBoundingClientRect().width / pageEl.offsetWidth : 1;
+                const cut = Math.max(0, Math.min(l.width, (c.left - l.left) / k));
                 launch.style.setProperty('--hit', cut.toFixed(1) + 'px');
                 if (!launch.classList.contains('is-hit')) launch.classList.add('is-hit');
             } else if (launch.classList.contains('is-hit')) {
