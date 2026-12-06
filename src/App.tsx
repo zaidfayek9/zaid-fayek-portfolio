@@ -306,11 +306,20 @@ export function App() {
     useEffect(() => {
         const page = document.querySelector<HTMLElement>('.zaid-page');
         if (!page) return;
+        const host = page.closest('main.file-card') as HTMLElement | null;
         const set = () => {
+            // very wide windows: scale the whole design with the window, so a 2830px
+            // viewport reads like the approved 1440 layout instead of a small column
+            // floating in white. The zoom is applied on the host card in CSS.
+            const z = Math.max(1, document.documentElement.clientWidth / 1440);
+            if (host) host.style.setProperty('--z', String(z));
             const b = page.getBoundingClientRect();
-            page.style.setProperty('--bleed-t', Math.max(0, b.top) + 'px');
-            page.style.setProperty('--bleed-l', Math.max(0, b.left) + 'px');
-            page.style.setProperty('--bleed-r', Math.max(0, document.documentElement.clientWidth - b.right) + 'px');
+            // rect values are in visual px once the card is zoomed; the band's
+            // negative margins are in layout px, so divide the scale back out
+            const k = page.offsetWidth ? b.width / page.offsetWidth : 1;
+            page.style.setProperty('--bleed-t', Math.max(0, b.top) / k + 'px');
+            page.style.setProperty('--bleed-l', Math.max(0, b.left) / k + 'px');
+            page.style.setProperty('--bleed-r', Math.max(0, document.documentElement.clientWidth - b.right) / k + 'px');
         };
         set();
         window.addEventListener('resize', set);

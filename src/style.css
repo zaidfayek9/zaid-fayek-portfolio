@@ -1200,6 +1200,22 @@ html.zaid-force-still [data-reveal] {
 }
 
 
+/* ---------- very wide windows (his 67% zoom = ~2830 CSS px) ---------- */
+/* the design is measured at 1440; above that the whole card scales with the
+   window so the page column, the band, the web and the card keep their
+   proportions instead of shrinking into the middle of a white field */
+main.file-card:has(.zaid-page) { --z: 1; }
+
+@media (min-width: 1500px) {
+    main.file-card:has(.zaid-page) {
+        zoom: var(--z);
+        width: 1352px;
+        max-width: 1352px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
 /* ---------- below 1200: the card hangs from the band's edge ---------- */
 
 @media (max-width: 1179px) {
