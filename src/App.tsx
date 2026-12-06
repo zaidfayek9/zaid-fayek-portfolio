@@ -305,9 +305,6 @@ function Projects() {
             </dl>
 
             <div className="zaid-cs-foot">
-                <a className="zaid-btn zaid-ghost" href={project.href} target="_blank" rel="noopener">
-                    View Live Project <span aria-hidden="true">&#8599;</span>
-                </a>
                 <button type="button" className="zaid-cs-back" onClick={back}>
                     <span aria-hidden="true">&#8592;</span> Back to Selected Projects
                 </button>
