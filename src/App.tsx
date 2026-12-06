@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Closing, FileCard } from './instinct-files';
+import { Closing, FileCard } from '@instinct/files';
 import portraitUrl from './assets/portrait.webp';
 import shotTisethor from './assets/cover-tisethor.png';
 import shotTsuki from './assets/cover-tsuki.png';
@@ -238,7 +238,8 @@ function Intro({ onFinish }: { onFinish: () => void }) {
 
     useEffect(() => {
         setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        skipRef.current?.focus({ preventScroll: true });
+        // no autofocus: the skip button stays reachable with Tab, and the page
+        // no longer opens with a focus ring drawn round it
     }, []);
 
     // the scene runs for about 3.4s, then the panel lifts away: 3.9s in total
