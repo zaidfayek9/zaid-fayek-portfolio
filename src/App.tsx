@@ -124,7 +124,9 @@ function Projects() {
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const open = (id: string) => {
-        saved.current = window.scrollY;
+        // the page can be the document or a scrollable card around it, so the
+        // position is kept as the card itself rather than a scroll number
+        saved.current = 0;
         setOpenId(id);
     };
 
@@ -133,12 +135,9 @@ function Projects() {
         setOpenId(null);
         requestAnimationFrame(() => {
             const card = id ? cards.current[id] : null;
-            if (card) {
-                card.scrollIntoView({ block: 'center', behavior: 'auto' });
-                card.focus({ preventScroll: true });
-            } else {
-                window.scrollTo({ top: saved.current, behavior: 'auto' });
-            }
+            if (!card) return;
+            card.scrollIntoView({ block: 'center', behavior: 'auto' });
+            card.focus({ preventScroll: true });
         });
     };
 
