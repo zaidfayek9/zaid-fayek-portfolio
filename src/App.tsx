@@ -123,7 +123,12 @@ const PACKAGES = [
 const CORE = ['HTML', 'CSS', 'JavaScript', 'Front-end development'];
 const EVIDENCED = ['React 19', 'TypeScript', 'Vite', 'React Router 7'];
 
-const PROJECT_TYPES = ['Business Website', 'E-commerce', 'Portfolio', 'Restaurant Website', 'Landing Page', 'Blog / Content Website', 'Other'];
+// the inquiry form asks three questions, one per screen, in this order
+const QUESTIONS = [
+    { key: 'help', label: 'How can I help?', hint: 'What do you need' },
+    { key: 'goal', label: 'What is your goal?', hint: 'What it should achieve' },
+    { key: 'contact', label: 'Your number or email', hint: 'Phone or email' },
+];
 
 function Strap() {
     // variant C: a real web. Radial spokes out of the card's top centre and
@@ -911,7 +916,17 @@ export function App() {
     };
     const [introOn, setIntroOn] = useState(true);
     const [introKey, setIntroKey] = useState(0);
-    const [ptype, setPtype] = useState(PROJECT_TYPES[0]);
+    // one question per screen. nothing is sent: there is no provider, so the
+    // last step says so plainly and the email under the form is the real route
+    const [step, setStep] = useState(0);
+    const [answers, setAnswers] = useState<Record<string, string>>({ help: '', goal: '', contact: '' });
+    const [asked, setAsked] = useState(false);
+    const stepNext = () => {
+        if (step < QUESTIONS.length - 1) { setStep(step + 1); return; }
+        setAsked(true);
+        revealCta();
+    };
+    const stepBack = () => setStep((n) => Math.max(0, n - 1));
 
     // scroll reveal: elements fade and rise once, transform/opacity only
     useEffect(() => {
@@ -1075,25 +1090,42 @@ export function App() {
                 <section className="zaid-sec" id="contact">
                     <p className="zaid-eyebrow" data-reveal>04 &mdash; Inquiry</p>
                     <h2 data-reveal style={{ '--d': '70ms' } as React.CSSProperties}>Start a project</h2>
-                    <div className="zaid-form-wrap">
-                        <div className="zaid-form" data-reveal style={{ '--d': '140ms' } as React.CSSProperties}>
-                            <div className="zaid-field"><label htmlFor="zaid-name">Name</label><input id="zaid-name" className="zaid-input" disabled placeholder="Your name" /></div>
-                            <div className="zaid-field"><label htmlFor="zaid-email">Email</label><input id="zaid-email" className="zaid-input" disabled placeholder="you@example.com" /></div>
-                            <div className="zaid-field"><label htmlFor="zaid-type">Project type</label>
-                                <select id="zaid-type" className="zaid-input" value={ptype} onChange={(e) => setPtype(e.target.value)}>{PROJECT_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+                    <div className="zaid-form" data-reveal style={{ '--d': '140ms' } as React.CSSProperties}>
+                        {!asked && (
+                            <div className="zaid-form-head">
+                                <p className="zaid-stepnum">Step {Math.min(step + 1, QUESTIONS.length)} of {QUESTIONS.length}</p>
+                                <div className="zaid-bars" aria-hidden="true">
+                                    {QUESTIONS.map((qq, i) => <span key={qq.key} className={i <= step ? 'is-on' : undefined} />)}
+                                </div>
                             </div>
-                            {ptype === 'Other' && (
-                                <div className="zaid-field"><label htmlFor="zaid-type-other">Other project type</label><input id="zaid-type-other" className="zaid-input" disabled placeholder="Say it in your own words" /></div>
-                            )}
-                            <div className="zaid-field"><label htmlFor="zaid-budget">Expected budget</label><input id="zaid-budget" className="zaid-input" disabled placeholder="Optional, your words" /></div>
-                            <div className="zaid-field"><label htmlFor="zaid-brief">Project brief</label><textarea id="zaid-brief" className="zaid-input zaid-ta" disabled placeholder="The idea, or the requirements you already have" /></div>
-                            <button type="button" className="zaid-btn" onClick={revealCta} aria-describedby="zaid-send-note">Send</button>
-                            <p className="zaid-note" id="zaid-send-note">Nothing is sent from this preview. Send reveals the cup below and sends nothing. The email is in the footer. The form goes live when a provider is chosen; picking Other already shows the extra field.</p>
-                        </div>
-                        <div className="zaid-form-note" data-reveal style={{ '--d': '230ms' } as React.CSSProperties}>
-                            <p>The email in the footer is the working route. When the form is live it will sit here, and a failed send will keep what you typed.</p>
-                        </div>
+                        )}
+                        {asked ? (
+                            <p className="zaid-note" id="zaid-send-note">Nothing is sent from this preview. The form goes live when a provider is chosen; the email below is the working route.</p>
+                        ) : (
+                            <>
+                                <form onSubmit={(e) => { e.preventDefault(); stepNext(); }}>
+                                    <label className="zaid-q" htmlFor="zaid-answer">{QUESTIONS[step].label}</label>
+                                    <input
+                                        id="zaid-answer"
+                                        className="zaid-input"
+                                        value={answers[QUESTIONS[step].key]}
+                                        onChange={(e) => setAnswers({ ...answers, [QUESTIONS[step].key]: e.target.value })}
+                                        placeholder={QUESTIONS[step].hint}
+                                        autoComplete="off"
+                                        aria-describedby="zaid-send-note"
+                                    />
+                                    <div className="zaid-form-actions">
+                                        {step > 0 && <button type="button" className="zaid-back" onClick={stepBack}>Back</button>}
+                                        <button type="submit" className="zaid-submit">Next</button>
+                                    </div>
+                                </form>
+                                <p className="zaid-note" id="zaid-send-note">Nothing is sent from this preview. The form goes live when a provider is chosen; the email below is the working route.</p>
+                            </>
+                        )}
                     </div>
+                    <p className="zaid-under-email" data-reveal style={{ '--d': '230ms' } as React.CSSProperties}>
+                        <a className="zaid-mail" href="mailto:zaidfayek9@gmail.com">zaidfayek9@gmail.com</a>
+                    </p>
                 </section>
 
                 <section ref={ctaRef} className={ctaOn ? 'zaid-cta is-revealed' : 'zaid-cta'}>
@@ -1115,9 +1147,6 @@ export function App() {
                             <a href="https://www.linkedin.com/in/zaid-fayek-646664327/" target="_blank" rel="noopener">LinkedIn</a>
                             <a href="https://github.com/zaidfayek9" target="_blank" rel="noopener">GitHub</a>
                         </div>
-                    </div>
-                    <div className="zaid-fmail" data-reveal style={{ '--d': '60ms' } as React.CSSProperties}>
-                        <a className="zaid-mail" href="mailto:zaidfayek9@gmail.com">zaidfayek9@gmail.com</a>
                     </div>
                     <p className="zaid-honest" data-reveal style={{ '--d': '90ms' } as React.CSSProperties}>Each card opens the live site in a new tab.</p>
                 </footer>
