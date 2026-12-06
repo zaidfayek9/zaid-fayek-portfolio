@@ -1428,7 +1428,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
 /* the strap belongs to the hanging point, so it steps aside while the card is
    off it, instead of hanging in mid-air */
 .zaid-hang .zaid-thread { transition: opacity .12s ease; }
-.zaid-hang.is-live .zaid-thread { opacity: 0; }
+/* the strap above the web hub is the same strap, so it stays where it is */
 
 /* while the card is off its hanging point the strap is drawn as a rope: it
    stays pinned at the web, bends and stretches with the card, and its contrast
@@ -1452,6 +1452,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
     stroke: #F5F5F5;
     stroke-opacity: 0.85;
     stroke-width: 1.6;
+    stroke-linecap: round;
 }
 .zaid-hang .zaid-card img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 

@@ -204,17 +204,14 @@ function CardC() {
                 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg)';
             if (hang) hang.classList.toggle('is-live', mode !== 'idle');
             if (ropePath) {
+                // the strap leaves the web hub and bends after the card
                 const qx = ax0 + px;
                 const qy = -10 + py;
-                const len = Math.hypot(qx - ax0, qy + 470);
-                // a slack strap bellies down, a stretched one still bows a little
-                const belly =
-                    Math.max(0, ROPE - len) * 0.55 + Math.min(26, Math.max(0, len - ROPE) * 0.10);
-                const mx = (ax0 + qx) / 2;
-                const my = (-470 + qy) / 2 + belly;
+                const mx = (ax0 + qx) / 2 + px * 0.11;
+                const my = (-10 + qy) / 2 + Math.min(16, Math.abs(py) * 0.05);
                 ropePath.setAttribute(
                     'd',
-                    'M' + ax0 + ' -470 Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + qx.toFixed(1) + ' ' + qy.toFixed(1),
+                    'M' + ax0 + ' -10 Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + qx.toFixed(1) + ' ' + qy.toFixed(1),
                 );
             }
         };
