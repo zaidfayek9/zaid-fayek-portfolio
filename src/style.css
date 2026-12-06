@@ -1493,3 +1493,122 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
     .zaid-spider { animation: none !important; transition: none !important; }
     .zaid-hang .zaid-card { animation: none !important; transition: none !important; }
 }
+
+/* ---- projects: card opens a case study inside the section --------------- */
+/* the card is a control, not a link out */
+button.zaid-pcard {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.zaid-pcue {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+}
+
+.zaid-cs {
+    border-top: 1px solid rgba(11, 11, 11, 0.18);
+    padding-top: 24px;
+}
+.zaid-cs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.zaid-cs-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 8px 0;
+    cursor: pointer;
+}
+.zaid-cs-back:hover { color: var(--red); }
+.zaid-cs-back:focus-visible,
+.zaid-pcard:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+.zaid-cs-idx {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    opacity: 0.55;
+}
+.zaid-cs-title {
+    margin: 24px 0 0;
+    font-size: clamp(34px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+.zaid-cs-title:focus { outline: none; }
+.zaid-cs-title:focus-visible { outline: 3px solid var(--red); outline-offset: 6px; }
+.zaid-cs-line {
+    margin: 14px 0 0;
+    max-width: 60ch;
+    font-size: 17px;
+    line-height: 1.55;
+    opacity: 0.8;
+}
+.zaid-cs-shot {
+    margin: 32px 0 0;
+    border: 1px solid rgba(11, 11, 11, 0.14);
+    overflow: hidden;
+    background: #fff;
+}
+.zaid-cs-shot img { display: block; width: 100%; height: auto; }
+.zaid-cs-axes { margin: 40px 0 0; }
+.zaid-cs-axis {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+    padding: 28px 0;
+    border-top: 1px solid rgba(11, 11, 11, 0.14);
+}
+.zaid-cs-axis dt {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--red);
+}
+.zaid-cs-axis dd {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 17px;
+    line-height: 1.6;
+}
+.zaid-cs-draft {
+    font-style: italic;
+    opacity: 0.5;
+}
+.zaid-cs-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(11, 11, 11, 0.14);
+}
+@media (max-width: 760px) {
+    .zaid-cs-axis { grid-template-columns: 1fr; gap: 10px; }
+    .zaid-cs-foot { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .zaid-cs, .zaid-cs-shot { scroll-behavior: auto; }
+}
