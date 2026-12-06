@@ -1664,12 +1664,13 @@ button.zaid-pcard {
 }
 
 /* the small cards: the same four, held beside the stage while one is open */
-.zaid-row .zaid-pcard { width: 96px; }
-.zaid-row .zaid-shot {
+.zaid-row-big .zaid-shot { border: 1px solid rgba(11, 11, 11, 0.16); }
+.zaid-row:not(.zaid-row-big) .zaid-pcard { width: 96px; }
+.zaid-row:not(.zaid-row-big) .zaid-shot {
     border: 1px solid rgba(11, 11, 11, 0.16);
     transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.zaid-row .zaid-pname {
+.zaid-row:not(.zaid-row-big) .zaid-pname {
     display: block;
     margin-top: 8px;
     font-size: 10px;
@@ -1678,12 +1679,12 @@ button.zaid-pcard {
     text-transform: uppercase;
     line-height: 1.35;
 }
-.zaid-row .zaid-pcard:hover .zaid-pname { color: var(--red); }
-.zaid-row .zaid-pcard[aria-current='true'] .zaid-shot {
+.zaid-row:not(.zaid-row-big) .zaid-pcard:hover .zaid-pname { color: var(--red); }
+.zaid-row:not(.zaid-row-big) .zaid-pcard[aria-current='true'] .zaid-shot {
     outline: 2px solid var(--red);
     outline-offset: 2px;
 }
-.zaid-row .zaid-pcard[aria-current='true'] .zaid-pname { color: var(--red); }
+.zaid-row:not(.zaid-row-big) .zaid-pcard[aria-current='true'] .zaid-pname { color: var(--red); }
 
 /* the deck under the stage: name and description left, cards right */
 .zaid-deck {
@@ -1719,7 +1720,7 @@ button.zaid-pcard {
 }
 .zaid-deck-tab:hover { color: var(--red); border-bottom-color: var(--red); }
 .zaid-deck-tab:focus-visible,
-.zaid-row .zaid-pcard:focus-visible {
+.zaid-row:not(.zaid-row-big) .zaid-pcard:focus-visible {
     outline: 3px solid var(--red);
     outline-offset: 4px;
 }
