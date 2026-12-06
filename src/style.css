@@ -360,7 +360,15 @@ html, body { overflow-x: clip; }
     padding-top: 44px;
 }
 
-.zaid-hero-body > * { pointer-events: auto; }
+/* only the things you can actually use take the pointer: the text block used
+   to swallow the press over the card, which is why the card could not be grabbed */
+.zaid-hero-body a,
+.zaid-hero-body button,
+.zaid-hero-body input,
+.zaid-hero-body select,
+.zaid-hero-body textarea,
+.zaid-hero-body [role="button"],
+.zaid-hero-body .zaid-launch { pointer-events: auto; }
 
 .zaid-meta {
     display: flex;
@@ -1417,6 +1425,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
    included; at rest it drops back behind the text */
 .zaid-hang.is-live { z-index: 6; }
 .zaid-hang.is-live .zaid-card { cursor: grabbing; }
+.zaid-hang .zaid-card img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
 
 .zaid-hang .zaid-card {
     position: relative;
@@ -1430,6 +1439,7 @@ html.zaid-force-motion.zaid-live .zaid-hero-card {
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-user-drag: none;
 }
 
 @media (max-width: 1179px) {

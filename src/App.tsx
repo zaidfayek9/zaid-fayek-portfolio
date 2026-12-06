@@ -314,7 +314,7 @@ function CardC() {
                             <b>ZF</b>
                             <i />
                         </span>
-                        <img src={portraitUrl} alt="Zaid Fayek" width={450} height={600} fetchPriority="high" />
+                        <img src={portraitUrl} alt="Zaid Fayek" width={450} height={600} fetchPriority="high" draggable={false} onDragStart={(e) => e.preventDefault()} />
                         <span className="zaid-slot" aria-hidden="true" />
                         <span className="zaid-zf" aria-hidden="true">ZF</span>
                     </div>
