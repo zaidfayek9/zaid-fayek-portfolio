@@ -860,7 +860,8 @@ html, body { overflow-x: clip; }
 }
 
 .zaid-pack {
-    border: 1px solid var(--ink);
+    /* Zaid's call: the card outline is the red, 1px, no fill, nothing else changes */
+    border: 1px solid var(--red);
     padding: 24px;
     display: flex;
     flex-direction: column;
