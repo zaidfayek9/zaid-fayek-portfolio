@@ -90,10 +90,33 @@ const AXES = [
     { key: 'solution', label: 'The Solution' },
 ] as const;
 
+// every line here is a translation of the scope Zaid wrote in 01 §6, nothing added
 const PACKAGES = [
-    { name: 'Starter', points: ['Landing page or a simple site', 'The sections the goal needs', 'Responsive on every screen'] },
-    { name: 'Business', points: ['Multi-page site', 'Custom design, clear content', 'Responsive on every screen'] },
-    { name: 'Complete', points: ['Deeper planning of the need', 'More pages and interactions', 'Responsive on every screen'] },
+    {
+        name: 'Starter',
+        scope: 'For a small project or a clear, specific need.',
+        points: ['Landing page or a simple site', 'The content and main sections that specific purpose needs', 'Responsive on every screen'],
+    },
+    {
+        name: 'Business',
+        scope: 'For a business or a company that needs a complete, multi-page online presence.',
+        points: [
+            'Multi-page site',
+            'Custom design and a clear organisation of the content',
+            'A page structure that presents the business, its services and its information',
+            'Responsive on every screen',
+        ],
+    },
+    {
+        name: 'Complete',
+        scope: 'For larger projects that need deeper planning and a wider experience.',
+        points: [
+            'Deeper planning of the project needs',
+            'More pages and experiences according to the scope',
+            'Custom interactions and functions defined by the requirements',
+            'Responsive on every screen',
+        ],
+    },
 ];
 
 
@@ -995,10 +1018,16 @@ export function App() {
                         {PACKAGES.map((k, idx) => (
                             <div className="zaid-pack" key={k.name} data-reveal style={{ '--d': `${idx * 90}ms` } as React.CSSProperties}>
                                 <h3>{k.name}</h3>
+                                <p className="zaid-pack-scope">{k.scope}</p>
                                 <ul>{k.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
                                 <a className="zaid-link" href="#contact">Request a quote</a>
                             </div>
                         ))}
+                    </div>
+                    <div className="zaid-packs-note" data-reveal>
+                        <p>Visual identity design is an optional paid add-on: it can be added to a package or requested on its own, and it is never included automatically.</p>
+                        <p>A large or unusual requirement, such as an online store or a custom system, is not assumed to be part of any package. It is assessed and scoped in a separate quote.</p>
+                        <p>No fixed prices are published. The package names describe levels of service; the price follows the project details and its scope.</p>
                     </div>
                 </section>
 

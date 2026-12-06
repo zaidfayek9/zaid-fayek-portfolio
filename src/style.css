@@ -862,6 +862,35 @@ html, body { overflow-x: clip; }
 .zaid-pack {
     border: 1px solid var(--ink);
     padding: 24px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* the scope line is Zaid's own one-line scope from 01 §6, translated */
+.zaid-pack-scope {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    opacity: 0.72;
+}
+
+.zaid-pack .zaid-link { margin-top: auto; }
+
+/* the two real services and the no-price rule, stated under the three cards */
+.zaid-packs-note {
+    margin-top: 24px;
+    border-top: 1px solid rgba(11, 11, 11, 0.18);
+    padding-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.zaid-packs-note p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    opacity: 0.8;
 }
 
 .zaid-page .zaid-pack ul {
@@ -1170,6 +1199,7 @@ html.zaid-motion [data-reveal].is-in {
     .zaid-index-links { gap: 16px 20px; }
 
     .zaid-grid-projects,
+    .zaid-packs-note { grid-template-columns: 1fr; gap: 14px; }
     .zaid-grid-packs,
     .zaid-skills,
     .zaid-form-wrap,
