@@ -1753,7 +1753,7 @@ button.zaid-pcard {
     margin: -3.5px 0 0 -3.5px;
     border-radius: 50%;
     background: var(--red);
-    transition: left 380ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: left 340ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .zaid-ind-num {
     flex: 0 0 auto;
@@ -1779,7 +1779,16 @@ button.zaid-pcard {
     .zaid-ind { margin-top: 28px; }
 }
 
+/* the deck comes in with the frame, the way the reference fades its title */
+@keyframes zaid-deck-in { from { opacity: 0; } to { opacity: 1; } }
+.zaid-deck,
+.zaid-ind,
+.zaid-cs-axes { animation: zaid-deck-in 150ms linear both; }
+
 @media (prefers-reduced-motion: reduce) {
+    .zaid-deck,
+    .zaid-ind,
+    .zaid-cs-axes { animation: none; }
     .zaid-frame { transition: none; }
     .zaid-ind-dot { transition: none; }
     .zaid-row .zaid-shot { transition: none; }

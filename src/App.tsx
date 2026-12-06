@@ -176,7 +176,7 @@ function Projects() {
         document.body.appendChild(veil);
         const ease = 'cubic-bezier(0.23, 1, 0.32, 1)';
         const move =
-            `left 380ms ${ease}, top 380ms ${ease}, width 380ms ${ease}, height 380ms ${ease}`;
+            `left 340ms ${ease}, top 340ms ${ease}, width 340ms ${ease}, height 340ms ${ease}`;
         requestAnimationFrame(() => {
             veil.style.transition = move;
             veil.style.left = `${to.left}px`;
@@ -184,12 +184,12 @@ function Projects() {
             veil.style.width = `${to.width}px`;
             veil.style.height = `${to.height}px`;
         });
-        const t1 = window.setTimeout(show, 240);
+        const t1 = window.setTimeout(show, 200);
         const t2 = window.setTimeout(() => {
             veil.style.transition = `${move}, opacity 140ms linear`;
             veil.style.opacity = '0';
-        }, 300);
-        const t3 = window.setTimeout(() => veil.remove(), 470);
+        }, 260);
+        const t3 = window.setTimeout(() => veil.remove(), 420);
         return () => {
             window.clearTimeout(t1);
             window.clearTimeout(t2);
